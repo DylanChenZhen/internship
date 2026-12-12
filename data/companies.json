@@ -1,0 +1,80 @@
+[
+ {
+  "name": "Neuralink",
+  "ats": "greenhouse",
+  "slug": "neuralink",
+  "sectors": [
+   "neuro"
+  ]
+ },
+ {
+  "name": "Anthropic",
+  "ats": "greenhouse",
+  "slug": "anthropic",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
+  "name": "OpenAI",
+  "ats": "ashby",
+  "slug": "openai",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Palantir",
+  "ats": "lever",
+  "slug": "palantir",
+  "sectors": [
+   "software",
+   "defense"
+  ]
+ },
+ {
+  "name": "Jane Street",
+  "ats": "janestreet",
+  "slug": "janestreet",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Amazon",
+  "ats": "amazon",
+  "slug": "amazon",
+  "sectors": [
+   "bigtech"
+  ]
+ },
+ {
+  "name": "Microsoft",
+  "ats": "eightfold",
+  "slug": "microsoft",
+  "host": "apply.careers.microsoft.com",
+  "domain": "microsoft.com",
+  "style": "pcsx",
+  "sectors": [
+   "bigtech"
+  ]
+ },
+ {
+  "name": "Netflix",
+  "ats": "eightfold",
+  "slug": "netflix",
+  "host": "explore.jobs.netflix.net",
+  "domain": "netflix.com",
+  "sectors": [
+   "bigtech"
+  ]
+ },
+ {
+  "name": "Ubisoft",
+  "ats": "smartrecruiters",
+  "slug": "Ubisoft2",
+  "sectors": [
+   "software"
+  ]
+ }
+]
