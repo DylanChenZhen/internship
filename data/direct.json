@@ -2,7 +2,6 @@
 {"name": "AMD", "url": "https://careers.amd.com/careers-home/", "sector": "chips"},
 {"name": "Apple", "url": "https://www.apple.com/careers/us/students.html", "sector": "bigtech"},
 {"name": "Arm", "url": "https://careers.arm.com/early-careers", "sector": "chips"},
-{"name": "Blackrock Neurotech", "url": "https://blackrockneurotech.com/careers/", "sector": "neuro"},
 {"name": "Bloomberg", "url": "https://www.bloomberg.com/company/early-career/", "sector": "software"},
 {"name": "Blue Origin", "url": "https://www.blueorigin.com/careers/internships", "sector": "space"},
 {"name": "Boston Dynamics", "url": "https://bostondynamics.com/careers/", "sector": "robotics"},
