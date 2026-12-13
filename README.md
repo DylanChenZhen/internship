@@ -59,7 +59,8 @@ data/companies.json ──► read 438 boards ──► keep student roles ─�
 5. **Start.** The workflow is started from outside every morning at 6:07 New York time, through its manual
    trigger. A Claude scheduled task makes the one API call (`POST .../actions/workflows/update.yml/dispatches`),
    waits for the run, and checks that it succeeded, that the site deployed and that `data/history.csv` has the
-   day's line. The task lives in the owner's Claude account, not in this repository; anything that can make that
+   day's line; if any of that fails, it emails the owner. The task lives in the owner's Claude account, not in
+   this repository; anything that can make that
    call can take its place. The workflow's own cron (10:23 UTC) is kept only as a backup, because GitHub does
    not start scheduled runs on time: here the slot passed with no run for hours, and another public repository's
    daily schedule started 9 to 17 hours late all that week (December 2026). A late run is a second run of the
