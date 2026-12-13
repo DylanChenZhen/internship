@@ -67,6 +67,7 @@ class Fields(unittest.TestCase):
         ("Quantitative Trader Intern", "", ["quant"], ["quant"]),
         ("Electronic Trading Intern", "", ["quant"], ["quant"]),          # not electronics
         ("Quantum Engineer Intern", "", ["chips"], ["science"]),          # not quant
+        ("Internship Opportunities with Quantinuum 2027", "", ["chips"], ["hardware"]),   # nor is the company's name
         # The same words mean different work at different employers.
         ("Research Intern", "", ["ai"], ["ai"]),
         ("Research Intern", "", ["bio"], ["science"]),
@@ -87,11 +88,40 @@ class Fields(unittest.TestCase):
         ("Manufacturing Technician", "", ["space"], ["biz"]),
         ("Neurodivergent Talent Program Intern", "", ["bigtech"], ["general"]),   # not neuroscience
         ("Programme Intern", "", ["software"], ["general"]),                      # not programming
+        # Technical roles that a business word used to hide: every one was open, and dropped, on 2026-12-13.
+        ("Research Intern - Document Intelligence and Content Understanding", "Research Sciences", ["bigtech", "ai"], ["ai"]),
+        ("2027 Summer Intern, PhD, Research, AV Planning", "", ["autonomy", "ai"], ["robotics"]),
+        ("2027 Summer Intern, PhD, Research, VLM Harnesses for AV Planning", "", ["autonomy", "ai"], ["ai", "robotics"]),
+        ("2027 Research Science Internship - United States, PhD Student Science Recruiting", "Research Science",
+         ["bigtech"], ["ai"]),                                                    # the hiring channel, not the job
+        ("Forward Deployed Engineer Intern (HR Technology)", "", ["software"], ["software"]),
+        ("Core Engineering Intern", "Operations", ["chips", "ai"], ["hardware"]),  # filed under a business department
+        ("Flight Operations & Airworthiness Engineering Intern - Spring/Summer/Fall 2027", "Internships",
+         ["space", "defense"], ["general"]),
+        ("Contract Student Worker Automation & Behavioral Science Engineer", "Software / Software Platforms and Product",
+         ["autonomy"], ["software"]),                                             # "contract" is how they are paid
+        ("Design Technologist Intern FY2027 (Summer)", "Administrative Support", ["bigtech"], ["software"]),
+        ("Deployments Engineering Intern", "Deployments (Operations & Engineering) / Deployment Engineering",
+         ["energy"], ["general"]),
+        ("Industrialization Engineer Intern (Summer 2027)", "", ["software"], ["mech"]),
+        ("2027 Business Operations Engineer Intern", "", ["defense", "robotics"], ["general"]),
+        ("Data Center Infra Engineer - 2027 Internship, Logistics Team", "Operations, IT, & Support Engineering",
+         ["bigtech"], ["mech"]),
+        # ...and the same words where they are the job. Engineering must head the title to count.
+        ("Engineering Operations Intern", "", ["space"], ["biz"]),
+        ("Engineering Recruiting Intern", "", ["ai"], ["biz"]),
+        ("Engineering Marketing Intern", "", ["ai"], ["biz"]),
+        ("Science Recruiting Intern", "", ["bigtech"], ["biz"]),
+        ("Content Strategy Intern", "", ["software"], ["biz"]),
+        ("Business Operations Intern", "", ["defense"], ["biz"]),
+        ("Corporate Development Intern", "", ["software"], ["biz"]),
+        ("Intern", "Operations", ["chips"], ["biz"]),
+        ("Leadership Development Program Intern", "Human Resources", ["software"], ["biz"]),
     ]
 
     def test_cases(self):
         for title, dept, sectors, expected in self.CASES:
-            with self.subTest(title=title, sectors=sectors):
+            with self.subTest(title=title, dept=dept, sectors=sectors):
                 self.assertEqual(c.fields(title, dept, sectors), expected)
 
     def test_only_known_fields(self):
@@ -243,6 +273,18 @@ class Classify(unittest.TestCase):
         for title, expected in cases:
             with self.subTest(title=title):
                 self.assertEqual(c.classify(self.posting(title), ["ai"], TODAY), (None, expected))
+
+    def test_a_team_named_for_business_does_not_hide_an_engineer(self):
+        record, reason = c.classify(self.posting(
+            "2027 Research Science Internship - United States, PhD Student Science Recruiting",
+            dept="Research Science"), ["bigtech"], TODAY)
+        self.assertIsNone(reason)
+        self.assertEqual((record["kind"], record["fields"], record["degree"]), ("intern", ["ai"], ["phd"]))
+        record, reason = c.classify(self.posting("Core Engineering Intern", dept="Operations", hint="Intern"),
+                                    ["chips", "ai"], TODAY)
+        self.assertEqual((reason, record["kind"], record["fields"]), (None, "intern", ["hardware"]))
+        self.assertEqual(c.classify(self.posting("Engineering Operations Intern", dept="Operations", hint="Intern"),
+                                    ["chips", "ai"], TODAY), (None, "business"))
 
     def test_a_firms_own_program_takes_the_firms_field(self):
         record, _ = c.classify(self.posting("Research Fellowship"), ["ai"], TODAY)

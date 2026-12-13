@@ -157,7 +157,9 @@ _AI = _rx(
     r"pre-?training", r"post-?training", r"inference", r"world models?", r"robot learning", r"embodied",
     r"multimodal", r"diffusion models?", r"agentic", r"(?:ai|llm|coding|voice) agents?\b",
     r"agents? (?:engineer\w*|platform|infrastructure|research|team)\b", r"prompt engineer\w*",
-    r"recommend\w+ systems?", r"speech (?:recognition|synthesis|research)", r"learning[- ]based")
+    r"recommend\w+ systems?", r"speech (?:recognition|synthesis|research)", r"learning[- ]based",
+    r"vlms?\b", r"document (?:intelligence|understanding)",
+    r"(?:content|language|scene|video|image|speech|visual) understanding")
 # "Research Scientist" is machine learning at an AI lab, science at a biotech,
 # and quantitative research at a trading firm.
 _RESEARCH = _rx(
@@ -179,7 +181,8 @@ _HARDWARE = _rx(
     r"memory (?:design|circuit)", r"radiation", r"nanofab\w*", r"cleanroom", r"lithograph\w*", r"wafer\w*",
     r"thin films?\b", r"process integration", r"datapath", r"microelectronic\w*", r"mems\b")
 _ROBOTICS = _rx(
-    r"robot\w*", r"gnc\b", r"guidance", r"navigation", r"autonomy", r"autonomous", r"motion planning", r"slam\b",
+    r"robot\w*", r"gnc\b", r"guidance", r"navigation", r"autonomy", r"autonomous",
+    r"(?:motion|path|trajectory|behaviou?r|av) planning", r"slam\b",
     r"state estimation", r"(?:robot|vehicle|visual) localization", r"localization (?:and|&) mapping",
     r"manipulation", r"kinematics", r"locomotion", r"teleoperat\w*", r"uas\b", r"uav\b", r"drones?\b",
     r"(?:flight|vehicle|motion|attitude|robot) controls?\b",
@@ -202,7 +205,7 @@ _MECH = _rx(
     r"mission (?:operations|design|assurance)\b", r"product design engineer\w*", r"cad\b", r"six sigma",
     r"opto-?mechanical", r"thermo(?:dynamic\w*|fluid\w*|mechanical)", r"dynamics\b", r"vibration\w*", r"acoustic\w*", r"nde\b", r"ndt\b",
     r"non-?destructive", r"mass properties",
-    r"data cent(?:er|re)s? (?:infrastructure|engineer\w*|operations|design|facilit\w+|mechanical|electrical|construction)",
+    r"data cent(?:er|re)s? (?:infra(?:structure)?\b|engineer\w*|operations|design|facilit\w+|mechanical|electrical|construction)",
     r"critical (?:infrastructure|environment\w*|facilit\w+)")
 _SOFTWARE = _rx(
     r"software", r"swe\b", r"sde\b", r"sdet\b", r"developers?\b", r"full[- ]?stack", r"front[- ]?end",
@@ -235,7 +238,7 @@ _DATA = _rx(
     r"data scien\w+", r"data analy\w+", r"analytics", r"business intelligence", r"bi\b", r"statistic\w*",
     r"decision scien\w+", r"econom\w+", r"operations research", r"insights? (?:analyst|intern\w*)")
 _QUANT = _rx(
-    r"quant(?!um)\w*", r"traders?\b", r"market mak\w*", r"portfolio manag\w*", r"algo(?:rithmic)? trading",
+    r"quant(?!um|inuum)\w*", r"traders?\b", r"market mak\w*", r"portfolio manag\w*", r"algo(?:rithmic)? trading",
     r"trading\b(?! (?:systems?|platform|infrastructure|technolog\w+|engineer\w*|developer|applications?|"
     r"software|desk|operations|support|tools|floor))")
 _FINANCE = _rx(
@@ -271,7 +274,7 @@ _NOT_TECH_ANY = re.compile(r"mitarbeiter|feinoptiker|ausbildung|azubi", re.I)
 # "Software Engineer Intern, Marketing Tech" is software; "Marketing Analytics Intern" is not.
 _BIZ = _rx(
     r"talent (?:acquisition|management|partner|development|operations|brand|intern\w*|team|sourcing|specialist)",
-    r"recruiting\b", r"human resources", r"hr\b", r"hrbp\b",
+    r"(?<!science )recruiting\b", r"human resources", r"hr\b", r"hrbp\b",
     r"people (?:ops|operations|partner|team|experience|analytics|transformation|&)",
     r"(?:ai|data|digital|corporate) (?:strategy|governance)",
     r"(?:sales|business|enterprise|market) development", r"marketing", r"communications",
@@ -280,7 +283,7 @@ _BIZ = _rx(
     r"customer (?:success|support|service|experience|care)", r"administrative", r"workplace\b",
     r"events? (?:coordinator|manager|marketing|planner|planning|intern\w*|specialist|operations)", r"policy\b",
     r"public affairs", r"government (?:affairs|relations)", r"investor relations", r"real estate",
-    r"content\b(?! design)", r"community\b", r"logisti\w+", r"immigration", r"benefits\b", r"compensation",
+    r"content\b(?! (?:design|understanding))", r"community\b", r"logisti\w+", r"immigration", r"benefits\b", r"compensation",
     r"market research", r"philanthrop\w+", r"grants?\b", r"fundrais\w+", r"import[- ]export",
     r"export control", r"trade compliance", r"facilit(?:y|ies) (?:manager|coordinator)", r"corporate access",
     r"environmental health", r"health (?:and|&) safety", r"ehs\b", r"whs\b", r"total rewards")
@@ -322,6 +325,12 @@ _BARE_AI = re.compile(r"a\.?i\b\.?(?! (?:research|engineer|scien|safety|agents?)
 _FUNCTION_WORD = re.compile(r"\b(?:engineer\w*|scientist|developer|research\w*|programmer|architect)\b", re.I)
 _DESIGN_ROLE = re.compile(r"product manag|program manag|project manag|designer|\bux\b|\bui\b|strategist", re.I)
 _ENGINEER = re.compile(r"\bengineer|\bdevelop|\btech", re.I)
+# The job itself is engineering when that word heads the title: "Business Operations Engineer
+# Intern" and "Core Engineering Intern" are engineering; "Engineering Operations Intern" is not.
+_MAKER = re.compile(
+    r"\b(?:engineer(?:s|ing)?|technologists?)\b(?=\s*(?:$|[,;:()\[\]/|–—-]|"
+    r"(?:intern\w*|co-?ops?|new[\s-]?grad\w*|graduate|grad|student|apprentice\w*|trainee|fellow|"
+    r"i{1,3}|[1-4]|20\d\d|summer|fall|winter|spring)\b))", re.I)
 
 
 def _unnamed(title, dept, sectors, hard):
@@ -347,12 +356,16 @@ def _unnamed(title, dept, sectors, hard):
         m = rx.search(title)
         if m:
             found.append((m.start(), rank, name))
+    maker = _MAKER.search(title)
+    if maker:
+        # "Business Operations Engineer Intern": the soft business word says which team, not which job.
+        found = [f for f in found if f[2] != "biz"]
     if found:
         name = min(found)[2]
         if name == "make":
             return "mech" if hard else "software"
         if name == "plant":
-            return "mech" if hard else "biz"
+            return "mech" if hard or maker else "biz"
         if name == "eng":
             return "general" if hard else "software"
         if name == "soft":
@@ -361,12 +374,14 @@ def _unnamed(title, dept, sectors, hard):
             return "software"
         return "biz"
     if dept:
-        if _NOT_TECH.search(dept) or _BIZ.search(dept):
+        # A business department decides only when the title does not call the job engineering:
+        # Etched files its "Core Engineering Intern" under "Operations".
+        if not maker and (_NOT_TECH.search(dept) or _BIZ.search(dept)):
             return "biz"
         for name, rx in _STRONG + (("product", _PRODUCT),):
             if rx.search(dept):
                 return name
-        if _BIZ_SOFT.search(dept):
+        if not maker and _BIZ_SOFT.search(dept):
             return "biz"
     if _ENGINEER.search(title) or (dept and _ENGINEER.search(dept)):
         return "general" if hard else "software"
@@ -401,7 +416,8 @@ def fields(title, dept="", sectors=()):
         if [h[2] for h in before] == ["ai"] and _BARE_AI.match(title, before[0][0]):
             if not _FUNCTION_WORD.search(title[:biz.start()]):
                 before = []
-        if not before:
+        # ...or unless the job was called engineering first: "Forward Deployed Engineer Intern (HR Technology)".
+        if not before and not any(m.start() < biz.start() for m in _MAKER.finditer(title)):
             return ["biz"]
 
     names = [n for _, _, n in hits]
