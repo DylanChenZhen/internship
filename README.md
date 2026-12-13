@@ -10,7 +10,7 @@ itself every morning.
 
 | Section | What it holds | Where it comes from |
 |---|---|---|
-| Jobs | About 1,900 open internships, co-ops, new-grad roles and company fellowships, from the 430 companies read (about 220 have student roles open) | Read every day from each employer's own job board |
+| Jobs | About 950 internships, co-ops, new-grad roles and company fellowships posted in the last 30 days or open all year, from the 532 companies read (about 200 of them have one listed) | Read every day from each employer's own job board |
 | Discovery programs | Short programs firms run to meet students early: Jane Street FTTP and INSIGHT, Optiver FutureFocus, SIG Discovery and others | Jane Street's are read daily from its site; the rest are checked by hand |
 | Startup programs | Fellowships, grants, accelerators, student venture funds | Checked by hand |
 | Research | Summer research programs, lab internships, research fellowships (AI and CS labs, neuroscience, national labs, NASA, CERN) | Checked by hand |
@@ -52,13 +52,13 @@ announced yet, not confirmed recently, closed for this cycle.
 ## How it works
 
 ```
-data/companies.json ──► read 517 boards ──► keep student roles ──► merge with yesterday ──► dist/
+data/companies.json ──► read 544 boards ──► keep student roles ──► merge with yesterday ──► dist/
    (the registry)        (16 at a time)       (tracker/classify.py)   (data/roles.json)      site + data.json
 ```
 
 1. **Read.** `tracker/sources.py` asks each board's public JSON feed for its postings: Greenhouse, Lever, Ashby,
-   SmartRecruiters, Rippling, Workable, Gem and Pinpoint boards, plus Amazon, Microsoft, Netflix and Jane Street.
-   One request returns a whole board in most cases: about 470 requests and 44,000 postings in 15 to 25 seconds.
+   SmartRecruiters, Rippling, Workable, Recruitee, Gem and Pinpoint boards, plus Amazon, Microsoft, Netflix and Jane Street.
+   One request returns a whole board in most cases: about 600 requests and 50,000 postings in two to three minutes.
 2. **Classify.** `tracker/classify.py` decides from the title, and from the board's own employment-type field when
    there is one, whether a posting is for students, and labels it. The rules are written against real titles; the
    awkward ones are pinned in `tests/test_classify.py`.
@@ -103,12 +103,14 @@ python3 -m tracker update                 # read every board, update data/, writ
 python3 -m tracker build                  # rewrite dist/ from data/ without the network
 python3 -m http.server -d dist            # then open http://localhost:8000
 python3 -m tracker probe                  # read every board and report; writes nothing
+python3 -m tracker discover               # boards on the Simplify Summer 2027 list not read yet; adds nothing
 ```
 
 ## Add something
 
 **A company.** Find its job board (the careers page usually links to `job-boards.greenhouse.io/<slug>`,
-`jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>` and so on), then try it:
+`jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>` and so on; `python3 -m tracker discover` suggests some), then
+try it:
 
 ```sh
 python3 -m tracker check greenhouse neuralink neuro robotics
@@ -163,13 +165,13 @@ different trade: a hand-picked list, a wider range of opportunity, one run a day
 
 | | internship-alerts (Dec 2026) | this project |
 |---|---|---|
-| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 517, each checked to work |
-| Runs | 48 a day, 2 to 9 minutes each | 1 a day, under half a minute of reading |
+| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 544, each checked to work |
+| Runs | 48 a day, 2 to 9 minutes each | 1 a day, two or three minutes of reading |
 | Commits | two per run, rewriting a 3 MB JSON store, a 140 KB README and a 2 MB page | one a day of line-per-role files; the site itself is not committed |
-| Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one data file of about 170 KB (gzipped) |
+| Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one data file of about 140 KB (gzipped) |
 | Dependencies | httpx and others, installed each run | Python standard library |
 | Scope | US tech internships for one summer | internships, co-ops, new grad, fellowships and programs across software, AI, hardware, mechanical, robotics, science and quant, in any region |
-| Programs | three | about 200, with deadlines |
+| Programs | three | about 210, with deadlines |
 | Alerts | Discord, Telegram, email | none |
 
 ## Acknowledgements
