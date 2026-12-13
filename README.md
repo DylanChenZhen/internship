@@ -145,7 +145,7 @@ different trade: a hand-picked list, a wider range of opportunity, one run a day
 | Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 438, each checked to work |
 | Runs | 48 a day, 2 to 9 minutes each | 1 a day, under half a minute of reading |
 | Commits | two per run, rewriting a 3 MB JSON store, a 140 KB README and a 2 MB page | one a day of line-per-role files; the site itself is not committed |
-| Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one 165 KB data file (gzipped) |
+| Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one data file of about 170 KB (gzipped) |
 | Dependencies | httpx and others, installed each run | Python standard library |
 | Scope | US tech internships for one summer | internships, co-ops, new grad, fellowships and programs across software, AI, hardware, mechanical, robotics, science and quant, in any region |
 | Programs | three | about 195, with deadlines |
