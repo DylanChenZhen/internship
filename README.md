@@ -10,7 +10,7 @@ itself every morning.
 
 | Section | What it holds | Where it comes from |
 |---|---|---|
-| Jobs | About 1,900 open internships, co-ops, new-grad roles and company fellowships at 430 companies | Read every day from each employer's own job board |
+| Jobs | About 1,900 open internships, co-ops, new-grad roles and company fellowships, from the 430 companies read (about 220 have student roles open) | Read every day from each employer's own job board |
 | Discovery programs | Short programs firms run to meet students early: Jane Street FTTP and INSIGHT, Optiver FutureFocus, SIG Discovery and others | Jane Street's are read daily from its site; the rest are checked by hand |
 | Startup programs | Fellowships, grants, accelerators, student venture funds | Checked by hand |
 | Research | Summer research programs, lab internships, research fellowships (AI and CS labs, neuroscience, national labs, NASA, CERN) | Checked by hand |
@@ -36,7 +36,7 @@ roles, technician and trade jobs, and "general application" forms.
 
 Programs are grouped by what you can do about them today: taking
 applications (soonest deadline first), opening soon, open all year, dates not
-announced yet, closed for this cycle.
+announced yet, not confirmed recently, closed for this cycle.
 
 ## How it works
 
@@ -70,6 +70,9 @@ The code uses only the Python standard library (3.9 or newer), so the workflow i
 - The first read of a newly added board, and the first run after the classifier changes, never count as "new".
 - Whether a program is open is worked out from its dates on the day of the build, and again in the browser.
   Jane Street's page marks every card "accepting applications" in its markup, so only the deadlines are trusted.
+- A program with no date to go on ("open, no deadline given", "not announced yet") is trusted for 60 days after
+  its `verified_at`; "open all year" and "closed" for 240. After that it moves to "Not confirmed recently" until
+  someone checks the organiser's page again and updates the entry.
 
 ## Run it yourself
 
@@ -125,8 +128,10 @@ Pushing a change to any of these files rebuilds and redeploys the site.
   automatically. They are listed under Companies as links to check by hand, not tracked.
 - **Labels come from titles.** A posting titled only "Engineer" at a company with no intern wording anywhere in
   its feed will be missed, and an unusual title can land in the wrong field.
-- **Program dates are a snapshot.** Each program shows the day it was last checked against the organiser's page.
-  Confirm there before relying on a deadline. Entries need a fresh check each cycle.
+- **Programs are a snapshot, not a feed.** Only Jane Street's are read daily. Every other program shows the day
+  it was last checked against the organiser's page, and the list is only as current as those checks: confirm a
+  deadline there before relying on it, and re-check entries each cycle (the "Not confirmed recently" group is the
+  to-do list).
 - **Daily, not instant.** A role posted at noon appears the next morning.
 
 ## How this differs from internship-alerts

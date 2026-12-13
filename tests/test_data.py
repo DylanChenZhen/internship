@@ -72,7 +72,21 @@ class Programs(unittest.TestCase):
                         self.assertRegex(p[key], DATE)
                 if p.get("opens") and p.get("deadline"):
                     self.assertLessEqual(p["opens"], p["deadline"])
-                self.assertIn(programs.status(p, "2026-12-13"), ("open", "upcoming", "rolling", "tba", "closed"))
+                self.assertIn(programs.status(p, p["verified_at"]), programs.STATUSES)
+
+
+    def test_text_is_whole(self):
+        # A note cut off mid-sentence usually loses the caveat it was written for.
+        for p in self.listing:
+            for key in ("note", "summary"):
+                text = (p.get(key) or "").strip()
+                if not text:
+                    continue
+                with self.subTest(program=p["id"], field=key):
+                    self.assertEqual(text.count("("), text.count(")"), "unbalanced brackets")
+                    self.assertRegex(text, r"[.!?)'\"\u201d]$", "does not end on a full stop")
+                    self.assertNotRegex(text, r"\b(?:e\.g|i\.e|U\.S)\.$", "ends on an abbreviation")
+                    self.assertNotRegex(text, r"\.\.\. [A-Z]", "a sentence was dropped after an ellipsis")
 
 
 class Direct(unittest.TestCase):
@@ -117,7 +131,7 @@ class Site(unittest.TestCase):
         script = self.read("app.js")
         for name in classify.FIELDS + classify.SECTORS + classify.KINDS:
             self.assertRegex(script, r'[\s{"]%s"?: "' % re.escape(name), name)
-        for name in programs.YEARS[:-1] + ("open", "upcoming", "rolling", "tba", "closed"):
+        for name in programs.YEARS[:-1] + programs.STATUSES:
             self.assertRegex(script, r'[\s{"]%s"?: "' % re.escape(name), name)
 
     def test_data_is_written_as_text_never_as_markup(self):

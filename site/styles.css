@@ -265,6 +265,15 @@ button { cursor: pointer; }
   .facts dd { margin-bottom: 0.45rem; }
 }
 
+@media (max-width: 560px) {
+  /* On a phone the date sits on its own line, so the name gets the full width. */
+  .prog > summary { grid-template-columns: minmax(0, 1fr) 1rem; }
+  .prog-when { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.55rem; margin-bottom: 0.2rem; }
+  .prog-when b, .prog-when.quiet b { font-size: 1.0625rem; }
+  .prog-toggle { grid-column: 2; grid-row: 1; }
+  .prog-main, .prog-meta { grid-column: 1 / -1; }
+}
+
 @media print {
   .tabs, .tools, .facets, .more-rows, .skip { display: none; }
   body { background: #fff; }

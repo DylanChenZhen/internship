@@ -51,7 +51,37 @@ class Status(unittest.TestCase):
     def test_curated(self):
         for program, expected in self.CASES:
             with self.subTest(program=program):
-                self.assertEqual(programs.status(program, TODAY), expected)
+                self.assertEqual(programs.status(dict(program, verified_at="2026-12-12"), TODAY), expected)
+
+    def test_a_hand_check_with_no_date_behind_it_expires(self):
+        def on(day, **program):
+            return programs.status(dict(program, verified_at="2026-12-12"), day)
+        # Open with no deadline, and "not announced yet": trusted for 60 days.
+        for state in ({"dates_status": "announced"}, {"dates_status": "announced", "opens": "2026-08-01"}):
+            self.assertEqual(on("2027-02-10", **state), "open")
+            self.assertEqual(on("2027-02-11", **state), "unconfirmed")
+        self.assertEqual(on("2027-02-10", dates_status="not_yet_announced"), "tba")
+        self.assertEqual(on("2027-02-11", dates_status="not_yet_announced"), "unconfirmed")
+        # Open all year, and closed: trusted for 240 days.
+        self.assertEqual(on("2027-08-09", dates_status="rolling"), "rolling")
+        self.assertEqual(on("2027-08-10", dates_status="rolling"), "unconfirmed")
+        self.assertEqual(on("2027-08-09", dates_status="closed_for_cycle"), "closed")
+        self.assertEqual(on("2027-08-10", dates_status="closed_for_cycle"), "unconfirmed")
+        # A stated deadline is evidence in itself, until the next cycle is likely to be out.
+        dated = {"dates_status": "announced", "deadline": "2027-03-01"}
+        self.assertEqual(on("2027-03-01", **dated), "open")
+        self.assertEqual(on("2027-03-02", **dated), "closed")
+        self.assertEqual(on("2027-10-27", **dated), "closed")
+        self.assertEqual(on("2027-10-28", **dated), "unconfirmed")
+        # An opening day that has not come yet needs no fresh check; once it passes, the clock starts there.
+        later = {"dates_status": "announced", "opens": "2027-06-01"}
+        self.assertEqual(on("2027-05-31", **later), "upcoming")
+        self.assertEqual(on("2027-07-31", **later), "open")
+        self.assertEqual(on("2027-08-01", **later), "unconfirmed")
+
+    def test_an_entry_never_checked_is_never_shown_as_fact(self):
+        self.assertEqual(programs.status({"dates_status": "announced"}, TODAY), "unconfirmed")
+        self.assertEqual(programs.status({"dates_status": "rolling"}, TODAY), "unconfirmed")
 
     def test_live(self):
         def live(*deadlines, **more):
@@ -77,9 +107,13 @@ class Prepare(unittest.TestCase):
             {"id": "r", "name": "Rolling", "org": "D", "track": "startup", "dates_status": "rolling"},
             {"id": "t", "name": "Unannounced", "org": "E", "track": "startup", "dates_status": "not_yet_announced"},
         ]
+        listing.append({"id": "s", "name": "Stale", "org": "F", "track": "startup", "dates_status": "announced",
+                        "verified_at": "2026-06-01"})
+        listing = [dict(entry, verified_at=entry.get("verified_at", "2026-12-12")) for entry in listing]
         rows = programs.prepare(listing, TODAY)
-        self.assertEqual([r["id"] for r in rows], ["a", "b", "n", "u", "r", "t", "c"])
-        self.assertEqual([r["status"] for r in rows], ["open", "open", "open", "upcoming", "rolling", "tba", "closed"])
+        self.assertEqual([r["id"] for r in rows], ["a", "b", "n", "u", "r", "t", "s", "c"])
+        self.assertEqual([r["status"] for r in rows],
+                         ["open", "open", "open", "upcoming", "rolling", "tba", "unconfirmed", "closed"])
         self.assertNotIn("evidence", rows[1])
         self.assertNotIn("source_urls", rows[1])
         self.assertNotIn("note", rows[0])              # empty values are left out

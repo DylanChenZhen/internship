@@ -9,19 +9,27 @@ Two sources:
                        day, so its sessions and deadlines are always current.
 
 Whether a program is open is worked out from its dates on the day of the
-build, never stored.
+build, never stored. Where there is no date to go on ("open, no deadline",
+"not announced yet") the answer rests on the last hand check, so it expires:
+after a while such an entry is shown as unconfirmed instead of as fact.
 """
 
 from __future__ import annotations
 
 import html
 import re
+from datetime import date
 
 from . import http
 
 TRACKS = ("insight", "startup", "research")
 YEARS = ("hs", "first-year", "sophomore", "junior", "senior", "grad", "any")
 DATE_STATES = ("announced", "not_yet_announced", "closed_for_cycle", "rolling")
+STATUSES = ("open", "upcoming", "rolling", "tba", "unconfirmed", "closed")     # in the order the site lists them
+
+# How long a hand check is trusted when no date backs it up.
+TRUST_DAYS = 60          # "open, no deadline given" and "dates not announced yet"
+TRUST_DAYS_LONG = 240    # "open all year" and "closed for this cycle": after this the next cycle is likely out
 
 JS_PAGE = "https://www.janestreet.com/join-jane-street/programs-and-events/"
 JS_FEED = "https://www.janestreet.com/jobs/programs-endpoint.json"
@@ -107,8 +115,15 @@ def janestreet():
     return out
 
 
+def _older(today, since, days):
+    """True when `since` is more than `days` before `today`, or was never recorded."""
+    if not since:
+        return True
+    return (date.fromisoformat(today) - date.fromisoformat(since)).days > days
+
+
 def status(program, today):
-    """open | upcoming | rolling | tba | closed, for an ISO date string `today`."""
+    """One of STATUSES for an ISO date string `today`."""
     if program.get("live"):
         sessions = program.get("sessions") or []
         if any(s["deadline"] and s["deadline"] >= today for s in sessions):
@@ -117,21 +132,23 @@ def status(program, today):
             return "rolling"
         return "closed" if sessions else "tba"
     state = program.get("dates_status")
-    deadline, opens = program.get("deadline"), program.get("opens")
+    deadline, opens, checked = program.get("deadline"), program.get("opens"), program.get("verified_at")
     if state == "closed_for_cycle":
-        return "closed"
+        return "unconfirmed" if _older(today, checked, TRUST_DAYS_LONG) else "closed"
     if state == "not_yet_announced":
-        return "tba"
+        return "unconfirmed" if _older(today, checked, TRUST_DAYS) else "tba"
     if deadline:
         if today > deadline:
-            return "closed"
+            return "unconfirmed" if _older(today, deadline, TRUST_DAYS_LONG) else "closed"
         return "upcoming" if opens and today < opens else "open"
     if state == "rolling" or program.get("rolling"):
-        return "rolling"
-    return "upcoming" if opens and today < opens else "open"
+        return "unconfirmed" if _older(today, checked, TRUST_DAYS_LONG) else "rolling"
+    if opens and today < opens:
+        return "upcoming"
+    return "unconfirmed" if _older(today, max(checked or "", opens or "") or None, TRUST_DAYS) else "open"
 
 
-_ORDER = {"open": 0, "upcoming": 1, "rolling": 2, "tba": 3, "closed": 4}
+_ORDER = {name: rank for rank, name in enumerate(STATUSES)}
 
 
 def prepare(programs, today):

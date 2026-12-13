@@ -19,11 +19,13 @@
   var YEAR = { hs: "High school", "first-year": "First-years", sophomore: "Sophomores", junior: "Juniors", senior: "Seniors", grad: "Grad students" };
   var STATUS = {
     open: "Taking applications", upcoming: "Opening soon", rolling: "Open all year",
-    tba: "Dates not announced yet", closed: "Closed for this cycle"
+    tba: "Dates not announced yet", unconfirmed: "Not confirmed recently", closed: "Closed for this cycle"
   };
+  var STATUS_ORDER = ["open", "upcoming", "rolling", "tba", "unconfirmed", "closed"];
   var STATUS_NOTE = {
     rolling: "No fixed deadline: these review applications as they arrive, or run several cohorts a year.",
-    tba: "The organiser has not posted the next round. Open one to see when it usually runs.",
+    tba: "The organiser had not posted the next round on the day each was checked. Open one to see when it usually runs.",
+    unconfirmed: "These had no date to go on when they were last checked, and that was a while ago. Look at the official page before counting on them.",
     closed: "Kept here so you know they exist and when to look again."
   };
   var ABOUT = {
@@ -125,7 +127,7 @@
   ];
   var ALL_YEARS = ["first-year", "sophomore", "junior", "senior", "grad"];
   var PROG_FACETS = [
-    { key: "status", name: "Status", opts: [["open", "Open now"], ["upcoming", "Opening soon"], ["rolling", "All year"], ["tba", "Not announced"], ["closed", "Closed"]],
+    { key: "status", name: "Status", opts: [["open", "Open now"], ["upcoming", "Opening soon"], ["rolling", "All year"], ["tba", "Not announced"], ["unconfirmed", "Not confirmed"], ["closed", "Closed"]],
       get: function (p) { return [p._st]; } },
     { key: "year", name: "For", opts: pairs(YEAR),
       get: function (p) { var y = p.years || ["any"]; return y.indexOf("any") >= 0 ? ALL_YEARS : y; } },
@@ -271,14 +273,16 @@
       d = daysBetween(TODAY, p.deadline);
       return el("span", { class: "prog-when" + (d <= 7 ? " near" : "") }, el("b", { text: shortDay(p.deadline) }), el("small", { text: left(d) }));
     }
-    if (st === "open") return el("span", { class: "prog-when quiet" }, el("b", { text: "Open" }), el("small", { text: "no deadline listed" }));
+    var checked = p.verified_at ? el("small", { text: "checked " + shortDay(p.verified_at) }) : null;
+    if (st === "open") return el("span", { class: "prog-when quiet" }, el("b", { text: "Open" }), el("small", { text: "no deadline given" }), checked);
     if (st === "upcoming") {
       return el("span", { class: "prog-when quiet" }, el("b", { text: "Opens " + shortDay(p.opens) }),
         p.deadline ? el("small", { text: "closes " + shortDay(p.deadline) }) : null);
     }
-    if (st === "rolling") return el("span", { class: "prog-when quiet" }, el("b", { text: "Any time" }));
-    if (st === "tba") return el("span", { class: "prog-when quiet" }, el("b", { text: "Not yet" }));
-    return el("span", { class: "prog-when quiet" }, el("b", { text: "Closed" }), p.deadline ? el("small", { text: "was " + day(p.deadline) }) : null);
+    if (st === "rolling") return el("span", { class: "prog-when quiet" }, el("b", { text: "Any time" }), checked);
+    if (st === "tba") return el("span", { class: "prog-when quiet" }, el("b", { text: "Not yet" }), checked);
+    if (st === "unconfirmed") return el("span", { class: "prog-when quiet" }, el("b", { text: "Re-check" }), p.verified_at ? el("small", { text: "last checked " + day(p.verified_at) }) : null);
+    return el("span", { class: "prog-when quiet" }, el("b", { text: "Closed" }), p.deadline ? el("small", { text: "was " + day(p.deadline) }) : checked);
   }
 
   function fact(dl, name, value) {
@@ -346,7 +350,7 @@
       list.appendChild(el("p", { class: "empty", text: "No program matches those filters. Remove one, or clear them all." }));
       return;
     }
-    ["open", "upcoming", "rolling", "tba", "closed"].forEach(function (st) {
+    STATUS_ORDER.forEach(function (st) {
       var group = rows.filter(function (p) { return p._st === st; });
       if (!group.length) return;
       list.appendChild(el("h2", { class: "group" }, STATUS[st], el("small", { text: num(group.length) })));
@@ -434,8 +438,13 @@
 
   function draw() {
     var tab = state.tab;
-    Array.prototype.forEach.call($("tabs").children, function (b) {
-      if (b.getAttribute("data-tab") === tab) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    var strip = $("tabs");
+    Array.prototype.forEach.call(strip.children, function (b) {
+      if (b.getAttribute("data-tab") !== tab) { b.removeAttribute("aria-current"); return; }
+      b.setAttribute("aria-current", "true");
+      // On a narrow screen the strip scrolls sideways: keep the current tab in sight.
+      var left = b.offsetLeft - strip.offsetLeft;
+      if (left < strip.scrollLeft || left + b.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 24);
     });
     $("about").textContent = ABOUT[tab];
     $("sort-wrap").hidden = tab !== "jobs";
