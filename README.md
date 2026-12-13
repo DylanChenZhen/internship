@@ -54,8 +54,16 @@ data/companies.json ──► read 438 boards ──► keep student roles ─�
 3. **Merge.** `tracker/build.py` folds today's postings into `data/roles.json`, which remembers the day each role
    was first seen. `data/history.csv` keeps one line a day: roles open, added, removed, boards failing.
 4. **Publish.** The page in `site/` is copied to `dist/` next to one `data.json`. The browser filters it locally;
-   there is no server and no framework. `.github/workflows/update.yml` runs all of this daily at 10:23 UTC,
-   commits the changed data files and deploys `dist/` to GitHub Pages.
+   there is no server and no framework. `.github/workflows/update.yml` runs all of this, commits the changed
+   data files and deploys `dist/` to GitHub Pages.
+5. **Start.** The workflow is started from outside every morning at 6:07 New York time, through its manual
+   trigger. A Claude scheduled task makes the one API call (`POST .../actions/workflows/update.yml/dispatches`),
+   waits for the run, and checks that it succeeded, that the site deployed and that `data/history.csv` has the
+   day's line. The task lives in the owner's Claude account, not in this repository; anything that can make that
+   call can take its place. The workflow's own cron (10:23 UTC) is kept only as a backup, because GitHub does
+   not start scheduled runs on time: here the slot passed with no run for hours, and another public repository's
+   daily schedule started 9 to 17 hours late all that week (December 2026). A late run is a second run of the
+   day, which is harmless.
 
 The code uses only the Python standard library (3.9 or newer), so the workflow installs nothing.
 

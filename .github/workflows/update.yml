@@ -2,8 +2,12 @@ name: Update
 
 on:
   schedule:
-    # Once a day at 10:23 UTC (early morning US Eastern). An off-peak minute:
-    # GitHub drops scheduled runs queued at the top of the hour most often.
+    # A backup only. GitHub does not start scheduled runs on time: on this
+    # workflow's first day the slot passed with no run for hours, and another
+    # public repository's daily schedule started 9 to 17 hours late all that
+    # week (December 2026). The morning run is started from outside through
+    # workflow_dispatch; see "How it works" in the README. When this slot does
+    # fire it is a second run of the day, which is harmless.
     - cron: "23 10 * * *"
   workflow_dispatch:
     inputs:
