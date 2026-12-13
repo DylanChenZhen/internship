@@ -42,7 +42,7 @@ _CARD = re.compile(
 # What the site shows for one program. Provenance stays in data/programs.json.
 SITE_KEYS = ("id", "name", "org", "track", "type", "fields", "topics", "audience", "years", "restrictions",
              "summary", "location", "duration", "award", "url", "apply_url", "opens", "deadline",
-             "program_dates", "cycle", "typical", "note", "verified_at", "sessions", "live")
+             "program_dates", "cycle", "typical", "note", "verified_at", "sessions", "live", "secondhand")
 
 
 def _text(fragment):

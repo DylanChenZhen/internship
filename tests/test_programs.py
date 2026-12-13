@@ -118,6 +118,16 @@ class Prepare(unittest.TestCase):
         self.assertNotIn("source_urls", rows[1])
         self.assertNotIn("note", rows[0])              # empty values are left out
 
+    def test_a_secondhand_entry_says_so_on_the_page(self):
+        # Details read from other sources, when the official page refused to be read, must not look checked.
+        listing = [{"id": "x", "name": "X", "org": "X", "track": "insight", "dates_status": "announced",
+                    "deadline": "2027-02-09", "verified_at": "2026-12-13", "secondhand": True},
+                   {"id": "y", "name": "Y", "org": "Y", "track": "insight", "dates_status": "announced",
+                    "deadline": "2027-02-09", "verified_at": "2026-12-13"}]
+        rows = {r["id"]: r for r in programs.prepare(listing, TODAY)}
+        self.assertIs(rows["x"]["secondhand"], True)
+        self.assertNotIn("secondhand", rows["y"])
+
     def test_a_live_program_shows_only_sessions_still_open(self):
         program = {"id": "j", "name": "INSIGHT", "org": "Jane Street", "track": "insight", "live": True,
                    "verified_at": "2026-12-12", "sessions": [

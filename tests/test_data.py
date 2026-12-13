@@ -72,6 +72,9 @@ class Programs(unittest.TestCase):
                         self.assertRegex(p[key], DATE)
                 if p.get("opens") and p.get("deadline"):
                     self.assertLessEqual(p["opens"], p["deadline"])
+                if "secondhand" in p:              # only ever set, and the note must say where the details came from
+                    self.assertIs(p["secondhand"], True)
+                    self.assertTrue(p.get("note"))
                 self.assertIn(programs.status(p, p["verified_at"]), programs.STATUSES)
 
 

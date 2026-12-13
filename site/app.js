@@ -293,7 +293,8 @@
     var st = p._st, d;
     if (st === "open" && p.deadline) {
       d = daysBetween(TODAY, p.deadline);
-      return el("span", { class: "prog-when" + (d <= 7 ? " near" : "") }, el("b", { text: shortDay(p.deadline) }), el("small", { text: left(d) }));
+      return el("span", { class: "prog-when" + (d <= 7 ? " near" : "") }, el("b", { text: shortDay(p.deadline) }),
+        el("small", { text: left(d) + (p.secondhand ? ", unconfirmed" : "") }));
     }
     var checked = p.verified_at ? el("small", { text: "checked " + shortDay(p.verified_at) }) : null;
     if (st === "open") return el("span", { class: "prog-when quiet" }, el("b", { text: "Open" }), el("small", { text: "no deadline given" }), checked);
@@ -351,7 +352,8 @@
       var canApply = p._st === "open" || p._st === "rolling";
       if (p.apply_url && canApply) acts.appendChild(out(p.apply_url, "Apply", "go"));
       if (p.url && !(p.apply_url === p.url && canApply)) acts.appendChild(out(p.url, "Official page"));
-      acts.appendChild(el("span", { class: "checked", text: (p.live ? "Read from the organiser's site " : "Checked against the official page ") + day(p.verified_at || D.today, true) }));
+      var how = p.live ? "Read from the organiser's site " : p.secondhand ? "Not checked against the official page text; looked at " : "Checked against the official page ";
+      acts.appendChild(el("span", { class: "checked", text: how + day(p.verified_at || D.today, true) }));
       body.appendChild(acts);
       more.appendChild(body);
     }
@@ -444,7 +446,8 @@
       var d = daysBetween(TODAY, p.deadline);
       ol.appendChild(el("li", { class: d <= 7 ? "near" : null },
         el("time", { datetime: p.deadline, text: shortDay(p.deadline) }),
-        el("a", { href: "#tab=" + p.track + "&open=" + encodeURIComponent(p.id) }, p.name, el("small", { text: p.org + ", " + left(d) }))));
+        el("a", { href: "#tab=" + p.track + "&open=" + encodeURIComponent(p.id) }, p.name,
+          el("small", { text: p.org + ", " + left(d) + (p.secondhand ? ", date unconfirmed" : "") }))));
     });
     if (!soon.length) ol.appendChild(el("li", null, el("span"), el("span", { text: "No dated deadlines in the list right now." })));
 
