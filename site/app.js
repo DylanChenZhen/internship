@@ -29,7 +29,7 @@
     closed: "Kept here so you know they exist and when to look again."
   };
   var ABOUT = {
-    jobs: "Internships, co-ops, new-grad roles and company fellowships open today. A role offered in several cities is one line, and a red dot marks anything listed in the last three days.",
+    jobs: "Internships, co-ops, new-grad roles and company fellowships open today. A role offered in several cities is one line, and a red dot marks anything listed in the last three days. Most postings never say which term they are for, so picking a term also picks Not stated and that year with no season; switch those off to see only the roles that name the term.",
     insight: "Short programs that firms run to meet students early, most of them for first- and second-years: Jane Street's FTTP and INSIGHT, Optiver's FutureFocus and others like them. Jane Street's sessions are read from its own site every day.",
     startup: "Fellowships, grants, accelerators and student venture programs, for starting something of your own or working at a very young company.",
     research: "Summer research programs, lab internships and research fellowships: AI and computer science labs, neuroscience, national labs, NASA and CERN.",
@@ -195,9 +195,31 @@
     host.classList.toggle("is-collapsed", !state.filters);
   }
 
+  /* Most postings never say which term they are for, and many give only a year, so a term picked
+     on its own would hide more than half of the list. The first term picked therefore brings
+     "Not stated" and its bare year along as ordinary choices: they show as picked, either can be
+     switched off, and they leave again with the last term unless the reader picked them too. */
+  var brought = [];
+  function isSeason(value) { return value.indexOf(" ") > 0; }
+  function termPartners(value) {
+    var year = value.split(" ")[1];
+    return JOB_FACETS[3].opts.map(function (o) { return o[0]; }).filter(function (v) { return v === "none" || v === year; });
+  }
+
   function toggle(key, value) {
-    var sel = selFor(state.tab), list = sel[key] || (sel[key] = []), i = list.indexOf(value);
-    if (i >= 0) list.splice(i, 1); else list.push(value);
+    var sel = selFor(state.tab), list = sel[key] || (sel[key] = []), i = list.indexOf(value), on = i < 0;
+    if (on) list.push(value); else list.splice(i, 1);
+    if (key === "term" && !isSeason(value)) {
+      brought = brought.filter(function (v) { return v !== value; });     // the reader's own choice from here on
+    } else if (key === "term") {
+      var seasons = list.filter(isSeason).length;
+      if (on && seasons === 1) {
+        termPartners(value).forEach(function (v) { if (list.indexOf(v) < 0) { list.push(v); brought.push(v); } });
+      } else if (!on && seasons === 0) {
+        sel[key] = list.filter(function (v) { return brought.indexOf(v) < 0; });
+        brought = [];
+      }
+    }
     state.shown = PAGE;
     draw();
   }
@@ -469,6 +491,7 @@
   function load() {
     var raw = location.hash.replace(/^#/, ""), sel, known;
     state.q = ""; state.sort = "new"; state.open = null; state.shown = PAGE;
+    brought = [];                       // whatever an address names was chosen on purpose
     var seen = Object.create(null);
     raw.split("&").forEach(function (pair) {
       var i = pair.indexOf("="), k = i < 0 ? pair : pair.slice(0, i), v = i < 0 ? "" : pair.slice(i + 1);
@@ -514,6 +537,7 @@
     $("clear").addEventListener("click", function () {
       var sel = selFor(state.tab), k;
       for (k in sel) sel[k] = [];
+      brought = [];
       state.q = ""; state.shown = PAGE;
       draw();
     });
