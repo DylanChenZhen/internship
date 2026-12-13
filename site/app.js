@@ -29,7 +29,7 @@
     closed: "Kept here so you know they exist and when to look again."
   };
   var ABOUT = {
-    jobs: "Internships, co-ops, new-grad roles and company fellowships open today. A role offered in several cities is one line, and a red dot marks anything listed in the last three days. Most postings never say which term they are for, so picking a term also picks Not stated and that year with no season; switch those off to see only the roles that name the term.",
+    jobs: "Internships, co-ops, new-grad roles and company fellowships open today. Competitive roles fill fast, so an internship or new-grad posting leaves this list 30 days after it went up, unless it is open all year. A role offered in several cities is one line, and a red dot marks anything listed in the last three days. Most postings never say which term they are for, so picking a term also picks Not stated and that year with no season; switch those off to see only the roles that name the term.",
     insight: "Short programs that firms run to meet students early, most of them for first- and second-years: Jane Street's FTTP and INSIGHT, Optiver's FutureFocus and others like them. Jane Street's sessions are read from its own site every day.",
     startup: "Fellowships, grants, accelerators and student venture programs, for starting something of your own or working at a very young company.",
     research: "Summer research programs, lab internships and research fellowships: AI and computer science labs, neuroscience, national labs, NASA and CERN.",

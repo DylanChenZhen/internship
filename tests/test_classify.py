@@ -298,5 +298,22 @@ class Classify(unittest.TestCase):
         self.assertEqual(c.classify(self.posting("Junior Associate"), ["software"], TODAY), (None, "experienced"))
 
 
+class YearRound(unittest.TestCase):
+    def test_wording_that_takes_people_all_year(self):
+        for title in ("General Application – Engineering (Full-Time + Internships)",
+                      "Talent Pool: Graduate Quantitative Trader",
+                      "Software Engineering Co-op (Year-Round)", "Ongoing Internship Opportunities"):
+            with self.subTest(title=title):
+                self.assertTrue(c.year_round(title))
+        title = "Manufacturing Engineering Intern - Spring/Summer/Fall 2027"
+        self.assertTrue(c.year_round(title, c.terms(title)))
+
+    def test_one_season_is_not_all_year(self):
+        for title in ("Software Engineer Intern (Summer 2027), Early Career", "Engineering Intern - Spring/Summer 2027",
+                      "Year at Palantir - Software Engineer, Internship", "Software Engineer, Internship"):
+            with self.subTest(title=title):
+                self.assertFalse(c.year_round(title, c.terms(title)))
+
+
 if __name__ == "__main__":
     unittest.main()

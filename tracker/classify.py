@@ -517,6 +517,19 @@ def upcoming(term, today, grace_days=30):
     return "%s %d" % (term, year)
 
 
+# Wording that a posting takes people all year round rather than for one season.
+_ALL_YEAR = re.compile(r"\byear[\s-]?round\b|\ball[\s-]year\b|\bongoing\b|\bevergreen\b", re.I)
+
+
+def year_round(title, term_list=()):
+    """True when a posting says it takes people all year: an open or ongoing application such as
+    "General Application – Engineering (Full-Time + Internships)", or three or more seasons named,
+    as in "Manufacturing Engineering Intern - Spring/Summer/Fall 2027"."""
+    if _ALL_YEAR.search(title or "") or _PIPELINE.search(title or ""):
+        return True
+    return len({t.split()[0] for t in term_list if " " in t}) >= 3
+
+
 def term_start(term):
     """The day after which a stated term counts as begun, or None when it names no year."""
     parts = term.split()

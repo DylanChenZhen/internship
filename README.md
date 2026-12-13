@@ -27,12 +27,23 @@ companies in the US for Summer 2027" is four clicks:
   "Software Engineer Intern, Machine Learning" is both AI and software.
 - **Industry**, what the company does: AI, neurotech, biotech & health, robotics, autonomy & vehicles,
   space & aviation, defense, chips & hardware, energy & climate, trading firms & funds, big tech, software.
-- **Term**, as the posting states it. A season with no year is taken to be the next one.
+- **Term**, as the posting states it. A season with no year is taken to be the next one. Most postings state no
+  term at all, so picking a term also picks "Not stated" and that year with no season; switch those off to see
+  only the roles that name the term.
 - **Where**: United States, Canada, Europe, Asia-Pacific, elsewhere, remote.
 - **Degree**: whether the title asks for a PhD, a master's or an MBA.
 
 Sales, marketing, recruiting and similar roles are left out, as are senior
 roles, technician and trade jobs, and "general application" forms.
+
+Competitive roles fill fast, so an internship or new-grad posting leaves the
+site 30 days after its posting date, unless it is open all year: it says so
+("year-round", a general application, three or more seasons), or it has been
+up for more than a year without naming a term that has already come round,
+as with Palantir's standing internship postings. Fellowships and programs run
+to their own deadlines, and a posting with no date cannot be aged, so those
+stay. The tracker keeps following every open posting in `data/roles.json`;
+only the site leaves the older ones out.
 
 Programs are grouped by what you can do about them today: taking
 applications (soonest deadline first), opening soon, open all year, dates not
@@ -41,7 +52,7 @@ announced yet, not confirmed recently, closed for this cycle.
 ## How it works
 
 ```
-data/companies.json ──► read 438 boards ──► keep student roles ──► merge with yesterday ──► dist/
+data/companies.json ──► read 517 boards ──► keep student roles ──► merge with yesterday ──► dist/
    (the registry)        (16 at a time)       (tracker/classify.py)   (data/roles.json)      site + data.json
 ```
 
@@ -53,7 +64,8 @@ data/companies.json ──► read 438 boards ──► keep student roles ─�
    awkward ones are pinned in `tests/test_classify.py`.
 3. **Merge.** `tracker/build.py` folds today's postings into `data/roles.json`, which remembers the day each role
    was first seen. `data/history.csv` keeps one line a day: roles open, added, removed, boards failing.
-4. **Publish.** The page in `site/` is copied to `dist/` next to one `data.json`. The browser filters it locally;
+4. **Publish.** The page in `site/` is copied to `dist/` next to one `data.json`, leaving out postings up more
+   than 30 days that are not open all year (see above). The browser filters it locally;
    there is no server and no framework. `.github/workflows/update.yml` runs all of this, commits the changed
    data files and deploys `dist/` to GitHub Pages.
 5. **Start.** The workflow is started from outside every morning at 6:07 New York time, through its manual
@@ -151,13 +163,13 @@ different trade: a hand-picked list, a wider range of opportunity, one run a day
 
 | | internship-alerts (Dec 2026) | this project |
 |---|---|---|
-| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 438, each checked to work |
+| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 517, each checked to work |
 | Runs | 48 a day, 2 to 9 minutes each | 1 a day, under half a minute of reading |
 | Commits | two per run, rewriting a 3 MB JSON store, a 140 KB README and a 2 MB page | one a day of line-per-role files; the site itself is not committed |
 | Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one data file of about 170 KB (gzipped) |
 | Dependencies | httpx and others, installed each run | Python standard library |
 | Scope | US tech internships for one summer | internships, co-ops, new grad, fellowships and programs across software, AI, hardware, mechanical, robotics, science and quant, in any region |
-| Programs | three | about 195, with deadlines |
+| Programs | three | about 200, with deadlines |
 | Alerts | Discord, Telegram, email | none |
 
 ## Acknowledgements

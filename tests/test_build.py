@@ -205,6 +205,47 @@ class SiteRows(unittest.TestCase):
                          (["phd"], 1, 1, "$50/hr", ["junior"]))
 
 
+class Age(unittest.TestCase):
+    """Competitive postings leave the site a month after they went up, unless they are open all year."""
+
+    def role(self, title, days_old, terms=(), kind="intern"):
+        posted = later(-days_old) if days_old is not None else None
+        return {"title": title, "kind": kind, "terms": list(terms), "posted": posted}
+
+    def shown(self, *args, **kw):
+        return build.on_site(self.role(*args, **kw), DAY)
+
+    def test_a_posting_leaves_the_site_after_thirty_days(self):
+        title = "Software Engineer Intern (Summer 2027), Early Career"         # Affirm, posted 2 October
+        self.assertTrue(self.shown(title, 30, ["Summer 2027"]))
+        self.assertFalse(self.shown(title, 31, ["Summer 2027"]))
+        self.assertFalse(self.shown("Software Engineer, Internship - Query Engines", 55))      # Palantir, this cycle
+        self.assertFalse(self.shown("Software Engineer - New Grad", 90, kind="newgrad"))
+
+    def test_a_posting_up_more_than_a_year_is_kept_open_all_year(self):
+        self.assertTrue(self.shown("Software Engineer, Internship", 1991))                    # Palantir, July 2021
+        self.assertTrue(self.shown("Software Engineering Intern (2027)", 1227, ["2027"]))     # Databricks, reused
+        self.assertTrue(self.shown("Summer 2027 Quantitative Research Internship", 850, ["Summer 2027"]))
+        # ...but not once the year it names has come: a 2026 graduate role is over by December 2026.
+        self.assertFalse(self.shown("Technical Support Engineer - University Graduate 2026", 492, ["2026"],
+                                    kind="newgrad"))
+        self.assertFalse(self.shown("DFT Intern", 244))                                         # under a year
+
+    def test_a_posting_that_says_it_is_open_all_year_stays(self):
+        self.assertTrue(self.shown("General Application – Engineering (Full-Time + Internships)", 200))
+        self.assertTrue(self.shown("Talent Pool: Graduate Quantitative Trader", 138, kind="newgrad"))
+        self.assertTrue(self.shown("Manufacturing Engineering Intern - Spring/Summer/Fall 2027", 103,
+                                   ["Spring 2027", "Summer 2027", "Fall 2027"]))
+        self.assertTrue(self.shown("Software Engineering Co-op (Year-Round)", 90))
+        self.assertFalse(self.shown("Year at Palantir - Software Engineer, Internship", 268))   # a program, not a season
+        self.assertFalse(self.shown("Engineering Intern - Spring/Summer 2027", 90, ["Spring 2027", "Summer 2027"]))
+
+    def test_what_cannot_or_should_not_be_aged_stays(self):
+        self.assertTrue(self.shown("Quantitative Trading Intern", None))                        # no date of its own
+        self.assertTrue(self.shown("AI Residency", 180, kind="fellowship"))
+        self.assertTrue(self.shown("FutureFocus: Quants 2027", 77, ["2027"], kind="program"))
+
+
 class Update(unittest.TestCase):
     """The whole run, with the network replaced by canned boards."""
 
@@ -245,7 +286,7 @@ class Update(unittest.TestCase):
 
     def test_a_run_writes_the_state_and_the_site(self):
         summary = build.update(self.dist, today=DAY)
-        self.assertIn("**4** open student roles (240 postings) at 4 of 4 companies", summary)
+        self.assertIn("**4** open student roles on the site (240 postings) at 4 of 4 companies", summary)
         self.assertEqual(len(json.loads(self.load("roles.json"))), 240)
         self.assertEqual(self.load("history.csv").splitlines()[1].split(",")[:4], [DAY, "240", "240", "0"])
         self.assertTrue(os.path.exists(os.path.join(self.dist, "index.html")))
@@ -259,6 +300,17 @@ class Update(unittest.TestCase):
         self.assertEqual(data["programs"][0]["status"], "open")
         self.assertNotIn("evidence", data["programs"][0])          # provenance stays in the repository
         self.assertEqual(data["direct"][0]["name"], "Elsewhere")
+
+    def test_old_postings_stay_in_the_state_but_leave_the_site(self):
+        self.serve(lambda board: read([posting(n, board=board["slug"], posted=later(-60 if n % 2 else 0))
+                                       for n in range(60)], board=board))
+        summary = build.update(self.dist, today=DAY)
+        self.assertEqual(len(json.loads(self.load("roles.json"))), 240)      # still followed, so the run is not refused
+        self.assertEqual(self.load("history.csv").splitlines()[1].split(",")[:2], [DAY, "240"])
+        with open(os.path.join(self.dist, "data.json")) as fh:
+            stats = json.load(fh)["stats"]
+        self.assertEqual((stats["postings"], stats["aged"]), (120, 120))
+        self.assertIn("120 more postings are open but not shown", summary)
 
     def test_a_second_run_the_same_day_keeps_one_history_line(self):
         build.update(self.dist, today=DAY)

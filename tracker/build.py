@@ -37,6 +37,8 @@ WORKERS = 16
 FAIL_DAYS = 7        # days an unreadable board's last known roles are carried
 PARTIAL_DAYS = 4     # days a role may go unseen on a board that cannot be listed in full
 COLLAPSE = 0.6       # refuse to publish when open roles fall below this share of the last run
+MAX_AGE = 30         # days an internship or new-grad posting stays on the site, unless it is open all year
+KEPT_OPEN = 365      # a posting up longer than this is a requisition its employer keeps open, or reuses
 REGION_ORDER = ("us", "canada", "europe", "asia", "other")
 
 BOARD_URL = {
@@ -229,6 +231,30 @@ def merge(results, previous, state, today, rules=None):
 
 # ------------------------------------------------------------------- site
 
+def on_site(role, today):
+    """Whether the site shows a role today. Competitive roles fill fast, so an internship or new-grad
+    posting leaves the site MAX_AGE days after its posting date, unless it is open all year: it says
+    so, or it has been up for more than a year without naming a term that has come round. Palantir's
+    "Software Engineer, Internship", posted in 2021, stays; Affirm's "Software Engineer Intern (Summer
+    2027)", posted on 2 October 2026, goes in November. Fellowships and programs run to deadlines of
+    their own, and a posting with no date cannot be aged, so those stay. Nothing is dropped from
+    roles.json: the tracker keeps following every open posting."""
+    if role.get("kind") not in ("intern", "newgrad") or not role.get("posted"):
+        return True
+    try:
+        age = _days(today, role["posted"][:10])
+    except ValueError:
+        return True
+    terms = role.get("terms") or []
+    if age <= MAX_AGE or classify.year_round(role.get("title"), terms):
+        return True
+    if age > KEPT_OPEN:
+        # A requisition reused for "2027" counts until 2027 arrives; one for a year now under way is done.
+        years = [int(t.split()[-1]) for t in terms if t.split()[-1].isdigit()]
+        return not years or max(years) > int(today[:4])
+    return False
+
+
 def site_roles(roles):
     """One row per company and title; a role open in four cities is one row with four links."""
     grouped = {}
@@ -281,7 +307,8 @@ def write_site(roles, boards, state, today, dist, stamp=None):
     listing = list(read_json("programs.json", []))
     live = read_json("live.json", {})
     listing += [dict(entry, verified_at=live.get("checked")) for entry in live.get("janestreet") or []]
-    rows = site_roles(roles)
+    shown = [role for role in roles if on_site(role, today)]
+    rows = site_roles(shown)
     open_at = Counter(row["c"] for row in rows)
     companies = {}
     for board in boards:
@@ -292,7 +319,7 @@ def write_site(roles, boards, state, today, dist, stamp=None):
         "generated": stamp or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "today": today,
         "stats": {
-            "roles": len(rows), "postings": len(roles), "companies": len(companies),
+            "roles": len(rows), "postings": len(shown), "aged": len(roles) - len(shown), "companies": len(companies),
             "hiring": sum(1 for c in companies.values() if c["n"]), "boards": len(boards),
             "failing": len(failing),
         },
@@ -350,9 +377,12 @@ def summary(today, roles, data, report, note, seconds):
     traffic = http.stats()
     lines = [
         "## Opportunities · %s" % today, "",
-        "**%d** open student roles (%d postings) at %d of %d companies · **+%d** new, **−%d** gone" % (
-            data["stats"]["roles"], len(roles), data["stats"]["hiring"], data["stats"]["companies"],
+        "**%d** open student roles on the site (%d postings) at %d of %d companies · **+%d** new, **−%d** gone" % (
+            data["stats"]["roles"], data["stats"]["postings"], data["stats"]["hiring"], data["stats"]["companies"],
             report["added"], report["removed"]),
+        "",
+        "%d more postings are open but not shown: internships and new-grad roles up more than %d days that "
+        "are not open all year (%d open postings in all)." % (data["stats"]["aged"], MAX_AGE, len(roles)),
         "",
         "%d boards read in %.0f s · %d requests · %.1f MB · %d postings examined · %d programs listed" % (
             report["boards"], seconds, traffic["requests"], traffic["bytes"] / 1e6, report["postings"],
