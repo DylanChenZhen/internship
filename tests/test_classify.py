@@ -38,6 +38,24 @@ class Level(unittest.TestCase):
         ("Praktikum Softwareentwicklung", "", ("intern", None)),
         ("Co-op, Battery Test", "", ("intern", None)),
         ("Research Scientist", "", (None, "experienced")),
+        ("Internship (No intern program at this time)", "", (None, "pipeline")),
+        ("Business Program Manager, Global Intern Experience & Innovation", "", (None, "staff")),
+        ("AI for Biology Fellowship Program", "FullTime", ("fellowship", None)),
+        ("Student Program Manager", "", (None, "staff")),
+        ("Xantium Academy Fellow", "", ("fellowship", None)),
+        ("SWE Fellow - Human Frontier Collective", "", (None, "experienced")),  # contract work for experts
+        ("Software Engineer Grad 2027", "", ("newgrad", None)),
+        ("Graduate Silicon Power MOSFET Application Engineer", "", ("newgrad", None)),
+        ("Graduate Floor Trader 2027", "", ("newgrad", None)),
+        ("Software Engineer, Applied Emerging Talent (2027)", "", ("newgrad", None)),
+        ("Thermal Associate Engineer (Summer 2027)", "", ("newgrad", None)),
+        ("Thermal Associate Engineer", "", (None, "experienced")),
+        ("AI/MLエンジニア", "インターン", ("intern", None)),
+        ("Software Engineer", "Internship_non-exempt", ("intern", None)),
+        ("Stage de fin d’études en ingénierie logicielle", "", ("intern", None)),
+        ("Stage Separation Engineer", "", (None, "experienced")),
+        ("QT Connect 2027 - EU/UK", "Intern", ("program", None)),
+        ("Robotics Co Op", "", ("intern", None)),
     ]
 
     def test_cases(self):
@@ -117,6 +135,8 @@ class Fields(unittest.TestCase):
         ("Corporate Development Intern", "", ["software"], ["biz"]),
         ("Intern", "Operations", ["chips"], ["biz"]),
         ("Leadership Development Program Intern", "Human Resources", ["software"], ["biz"]),
+        ("Computing Community College Student Intern", "", ["energy"], ["software"]),
+        ("Community Management Intern", "", ["software"], ["biz"]),
     ]
 
     def test_cases(self):
@@ -291,6 +311,13 @@ class Classify(unittest.TestCase):
         self.assertEqual((record["kind"], record["fields"]), ("fellowship", ["ai"]))
         record, _ = c.classify(self.posting("Discovery Day"), ["quant"], TODAY)
         self.assertEqual((record["kind"], record["fields"]), ("program", ["quant"]))
+
+    def test_a_fellowship_can_be_filed_by_a_business_team(self):
+        for title in ("Neurodivergent Fellowship", "Meritocracy Fellowship"):
+            record, _ = c.classify(self.posting(title, dept="Business Development"), ["software"], TODAY)
+            self.assertEqual(record["kind"], "fellowship")
+        self.assertEqual(c.classify(self.posting("Marketing Fellowship", dept="Business Development"),
+                                    ["software"], TODAY), (None, "business"))
 
     def test_entry_level_is_kept_only_when_technical(self):
         record, _ = c.classify(self.posting("Junior Quantitative Developer"), ["quant"], TODAY)

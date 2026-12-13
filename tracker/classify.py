@@ -41,23 +41,26 @@ def _rx(*parts, **kw):
 # ------------------------------------------------------------------- level
 
 _INTERN = _rx(
-    r"interns?\b", r"internships?\b", r"co-?ops?\b", r"working student", r"student worker",
-    r"werkstudent(?:in)?\b", r"praktikum", r"praktikant(?:in)?\b", r"stagiaire",
+    r"interns?\b", r"internships?\b", r"co[- ‐‑]?ops?\b", r"working student", r"student worker",
+    r"werkstudent(?:in)?\b", r"praktikum", r"praktikant(?:in)?\b", r"stagiaire", r"duales studium\b",
+    r"stage de fin d['’]études\b", r"インターンシップ",
     r"summer (?:analyst|associate|student|scholar)s?\b", r"externs?(?:hip)?s?\b",
     r"(?:graduate|phd|doctoral|master'?s) student\b", r"student (?:researcher|engineer|developer|trainee)\b",
     r"(?:master'?s?|bachelor'?s?|msc|bsc|diploma) thesis\b", r"thesis (?:student|project|work)\b",
     r"(?:industrial|months?|year|summer|spring|ai|engineering|technology|research) placement\b",
     r"placement (?:year|student|program(?:me)?)\b", r"year in industry")
-_COOP = _rx(r"co-?ops?\b")
+_COOP = _rx(r"co[- ‐‑]?ops?\b")
 
 _NEWGRAD = _rx(
     r"new[\s-]?grad(?:uate)?s?\b", r"new college grad(?:uate)?s?\b", r"ncg\b",
     r"(?:university|college|recent) grad(?:uate)?s?\b", r"early[\s-]?careers?\b", r"early[\s-]in[\s-]career",
-    r"entry[\s-]level\b",
+    r"entry[\s-]level\b", r"emerging talent\s*\(?20\d\d\b",
+    r"associate(?: engineer)? \((?:winter|spring|summer|fall) 20\d\d\)",
     r"graduate (?:program(?:me)?|scheme|rotation\w*|trainee|role|hire|position|opportunit\w+)\b",
     r"graduate (?:software|hardware|engineer\w*|trader|analyst|developer|researcher|quant\w*|data|machine|"
     r"technolog\w+|mechanical|electrical|scientist)\b",
-    r"(?:engineer|developer|scientist|analyst|trader|researcher) graduate\b", r"graduate 20\d\d\b",
+    r"graduate (?:[\w/-]+ ){1,4}(?:engineer|trader|developer|researcher)\b",
+    r"(?:engineer|developer|scientist|analyst|trader|researcher)(?: [-–])? graduate\b", r"grad(?:uate)? 20\d\d\b",
     r"campus (?:hire|full[\s-]?time|graduate)\b", r"full[\s-]?time (?:campus|graduate)\b",
     r"20\d\d (?:start|grads?|graduates?)\b", r"graduat(?:es?|ing) (?:in )?20\d\d\b",
     r"(?:december|spring|winter|fall|may|june|summer) 20\d\d grad(?:uate)?s?\b",
@@ -68,6 +71,7 @@ _NEWGRAD = _rx(
 _JUNIOR = _rx(r"junior\b(?! (?:year|standing|or senior|and senior|/ ?senior))", r"jr\.?(?= )")
 
 _FELLOWSHIP = _rx(
+    r"academy fellow\b",
     r"fellowships?\b", r"fellows program(?:me)?\b", r"residency\b", r"research (?:resident|fellow)s?\b",
     r"(?:ai|ml) (?:research )?resident\b", r"in[- ]residence\b", r"resident\b(?=\s*(?:\(|$|[-–,]))",
     r"scholars? program(?:me)?\b", r"phd program(?:me)?\b")
@@ -77,6 +81,8 @@ _NOT_FELLOW = re.compile(
     r"executive|artist|founder|counsel|legal|writer|post-?doc", re.I)
 
 _PROGRAM = _rx(
+    r"student program(?:me)?\b", r"software development intensive program\b", r"qt connect 20\d\d\b",
+    r"digital competition\b",
     r"discovery (?:day|program(?:me)?|fellowship|week|-|–)", r"early engagement", r"insights? (?:day|week|program(?:me)?|event)s?\b",
     r"spring (?:week|insight)", r"summit\b", r"immersion (?:program(?:me)?|week|day|experience)", r"open house",
     r"women in (?:tech\w*|trading|quant\w*|engineering|finance|stem)\b",
@@ -87,9 +93,9 @@ _PROGRAM = _rx(
     r"(?:diversity|freshm[ae]n) (?:program|fellowship|summit|insight)\b", r"trading (?:academy|day)\b",
     r"masterclass", r"coffee chats?\b", r"sneak peek")
 
-_HINT_INTERN = _rx(r"interns?\b", r"internships?\b", r"co-?ops?\b", r"working student")
+_HINT_INTERN = _rx(r"interns?\b", r"internships?\b", r"co[- ‐‑]?ops?\b", r"working student", r"インターン")
 _HINT_NEWGRAD = _rx(r"new (?:college )?grad", r"university\b", r"campus\b", r"graduate\b", r"early careers?\b")
-_HINT_ENTRY = _rx(r"entry level")
+_HINT_ENTRY = _rx(r"entry[- ]level")
 _HINT_PROGRAM = _rx(r"program event", r"campus program", r"evaluative program")
 _HINT_EXPERIENCED = _rx(r"experienced\b", r"mid-senior", r"director\b", r"executive\b")
 
@@ -99,10 +105,11 @@ _PIPELINE = re.compile(
     r"future opportunit|don.?t see (?:your|the|a) |open application|expressions? of interest|"
     r"register your interest|speculative application|join our team|everything else|amazing candidate|"
     r"interested in (?:an?|our|joining)|connect with us|meet (?:us|the team|our team) at\b", re.I)
+_NO_INTERNS = re.compile(r"\bno internships?(?: available| at this time)|\bno intern(?:ship)? program\b", re.I)
 # People who run the student programs are not the students.
 _STAFF = re.compile(
     r"\brecruit(?:er|ers|ing|ment)\b|\bsourcer\b|\btalent (?:acquisition|partner|sourcing|operations)\b|"
-    r"\b(?:recruiting|campus|university|early[- ]careers?|internship|intern|talent|student|fellowship|residency|"
+    r"\b(?:recruiting|campus|university|early[- ]careers?|internship|intern|talent|"
     r"new grad) (?:programs?|relations|operations|hiring|talent|experience)\b|"
     r"\bprogram (?:coordinator|specialist)\b|\bdean of\b|\binstructor\b|"
     r"\bcampus (?:infrastructure|security|planning|facilities|project|construction|development|operations)\b", re.I)
@@ -110,8 +117,9 @@ _STAFF = re.compile(
 _STAFF_ALWAYS = re.compile(
     r"\bintern(?:ship)? programs? (?:innovation|manager|management|lead|operations|coordinator|specialist|team|"
     r"strategy|experience)\b|"
-    r"\b(?:manager|lead|director|head|specialist|coordinator|partner),? (?:of )?(?:intern\w*|university|campus|"
-    r"early[- ]careers?|new grad\w*|student) (?:programs?|recruit\w*|relations|hiring|talent|experience)\b", re.I)
+    r"\b(?:manager|lead|director|head|specialist|coordinator|partner),? (?:of )?(?:global )?(?:intern\w*|university|campus|"
+    r"early[- ]careers?|new grad\w*|student|fellowship|residency) (?:programs?|recruit\w*|relations|hiring|talent|experience)\b|"
+    r"\b(?:student|fellowship|residency) programs? (?:manager|coordinator|lead|specialist|operations|director)\b", re.I)
 _SENIOR = re.compile(
     r"\b(?:senior|sr|principal|director|vp|vice president|head of|chief|distinguished|"
     r"experienced professionals?|post-?doc\w*|postdoctoral)\b|(?<!technical )(?<!of )\bstaff\b", re.I)
@@ -216,7 +224,8 @@ _SOFTWARE = _rx(
     r"programm(?:er|ers|ing)\b", r"game(?:play)? (?:engineer\w*|programm\w*)", r"graphics", r"rendering",
     r"api\b", r"sdk\b", r"tools? engineer\w*", r"qa\b", r"test automation", r"data engineer\w*",
     r"analytics engineer\w*", r"formal methods", r"systems? (?:programm\w+|software)", r"flight software",
-    r"computer science", r"c\+\+", r"python", r"golang", r"typescript", r"javascript", r"blockchain",
+    r"computer science", r"computing\b", r"ingénierie logicielle", r"informationstechnik",
+    r"c\+\+", r"python", r"golang", r"typescript", r"javascript", r"blockchain",
     r"smart contracts?", r"crypto\w*", r"data infrastructure", r"data platform", r"ml infrastructure",
     r"high performance computing", r"hpc\b", r"gpu\b", r"operating systems?", r"verification engineer\w*",
     r"business (?:systems?|applications?|technology)", r"enterprise (?:systems?|applications?)", r"erp\b",
@@ -283,10 +292,10 @@ _BIZ = _rx(
     r"customer (?:success|support|service|experience|care)", r"administrative", r"workplace\b",
     r"events? (?:coordinator|manager|marketing|planner|planning|intern\w*|specialist|operations)", r"policy\b",
     r"public affairs", r"government (?:affairs|relations)", r"investor relations", r"real estate",
-    r"content\b(?! (?:design|understanding))", r"community\b", r"logisti\w+", r"immigration", r"benefits\b", r"compensation",
+    r"content\b(?! (?:design|understanding))", r"community\b(?! college)", r"logisti\w+", r"immigration", r"benefits\b", r"compensation",
     r"market research", r"philanthrop\w+", r"grants?\b", r"fundrais\w+", r"import[- ]export",
     r"export control", r"trade compliance", r"facilit(?:y|ies) (?:manager|coordinator)", r"corporate access",
-    r"environmental health", r"health (?:and|&) safety", r"ehs\b", r"whs\b", r"total rewards")
+    r"environmental health", r"health (?:and|&) safety", r"safety specialist", r"ehs\b", r"whs\b", r"total rewards")
 _BIZ_SOFT = _rx(
     r"financ\w*", r"fp&a\b", r"operations?\b", r"biz ?ops\b", r"strategy\b", r"business\b",
     r"supply (?:chain|management)", r"compliance", r"contracts?\b", r"chief of staff", r"partnerships?",
@@ -613,9 +622,9 @@ _CITY = {
         r"Barcelona|Lisbon|Warsaw|Krak[oó]w|Prague|Vienna|Copenhagen|Oslo|Helsinki|Milan|Rome|Brussels|"
         r"Edinburgh|Manchester|Bristol|Oxford|Cambridge|Hamburg|Frankfurt|Stuttgart|Cologne|Toulouse|Lyon|"
         r"Grenoble|Eindhoven|Rotterdam|Delft|Gothenburg|Tallinn|Belgrade|Sofia|Bucharest|Budapest|Athens|"
-        r"Freiburg|Clichy|Aarhus|LDN|AMS)\b", re.I),
+        r"Freiburg|Clichy|Aarhus|Reykjav[ií]k|LDN|AMS)\b", re.I),
     "asia": re.compile(
-        r"\b(?:Bangalore|Bengaluru|Hyderabad|Gurugram|Gurgaon|Pune|Mumbai|Chennai|Delhi|Noida|Shanghai|Beijing|"
+        r"東京都|\b(?:Bangalore|Bengaluru|Hyderabad|Gurugram|Gurgaon|Pune|Mumbai|Chennai|Delhi|Noida|GIFT City|Shanghai|Beijing|"
         r"Shenzhen|Hangzhou|Tokyo|Osaka|Seoul|Taipei|Hsinchu|Sydney|Melbourne|Brisbane|Perth|Auckland|Hanoi|"
         r"Ho Chi Minh|Bangkok|Kuala Lumpur|Jakarta|Manila|HKG|SGP)\b", re.I),
     "other": re.compile(
@@ -670,9 +679,11 @@ def level(title, hint=""):
     keeps only when the role turns out to be technical.
     """
     title = title or ""
-    hint = hint or ""
+    hint = (hint or "").replace("_", " ")
     intern = _INTERN.search(title)
     newgrad = _NEWGRAD.search(title)
+    if _NO_INTERNS.search(title):
+        return None, "pipeline"
     if _PIPELINE.search(title) and not (intern or newgrad):
         return None, "pipeline"     # an interest form, unless it is how the firm takes its interns
     if _STAFF_ALWAYS.search(title):
@@ -745,6 +756,10 @@ def classify(posting, sectors=(), today=None, include_business=False):
     if kind is None:
         return None, reason
     field_list = fields(title, posting.get("dept") or "", sectors)
+    if field_list == ["biz"] and kind in ("program", "fellowship") and posting.get("dept"):
+        # Some firms file their fellowships under Business Development.
+        # Still reject business functions named in the title itself.
+        field_list = fields(title, sectors=sectors)
     if field_list == ["biz"] and not include_business:
         return None, "business"
     if kind == "entry":
@@ -762,6 +777,10 @@ def classify(posting, sectors=(), today=None, include_business=False):
         return None, "past-term"
     term_list = [upcoming(t, today) for t in term_list]
     region_list, remote = regions(posting.get("location") or "")
+    if not region_list and posting.get("country"):
+        region_list, _ = regions(posting["country"])
+    if not region_list and re.search(r"\b(?:in.office|on.site)\b", posting.get("location") or "", re.I):
+        region_list, _ = regions(title.rsplit(" - ", 1)[-1])
     record = {
         "id": posting["id"],
         "title": title,
