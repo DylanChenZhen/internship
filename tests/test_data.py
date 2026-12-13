@@ -85,7 +85,8 @@ class Programs(unittest.TestCase):
                 with self.subTest(program=p["id"], field=key):
                     self.assertEqual(text.count("("), text.count(")"), "unbalanced brackets")
                     self.assertRegex(text, r"[.!?)'\"\u201d]$", "does not end on a full stop")
-                    self.assertNotRegex(text, r"\b(?:e\.g|i\.e|U\.S)\.$", "ends on an abbreviation")
+                    self.assertNotRegex(text, r"\b(?:e\.g|i\.e|U\.S|a\.m|p\.m)\.$", "ends on an abbreviation")
+                    self.assertNotRegex(text, r"(?i)before publishing|this session|webfetch", "a note to ourselves, not to the reader")
                     self.assertNotRegex(text, r"\.\.\. [A-Z]", "a sentence was dropped after an ellipsis")
 
 
