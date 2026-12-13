@@ -33,6 +33,14 @@
   ]
  },
  {
+  "name": "4AG Robotics",
+  "ats": "rippling",
+  "slug": "4ag",
+  "sectors": [
+   "robotics"
+  ]
+ },
+ {
   "name": "Aalo Atomics",
   "ats": "rippling",
   "slug": "aalo-atomics",
@@ -259,6 +267,14 @@
   ]
  },
  {
+  "name": "Appian",
+  "ats": "greenhouse",
+  "slug": "appian",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Applied Intuition",
   "ats": "ashby",
   "slug": "applied",
@@ -465,11 +481,36 @@
   ]
  },
  {
+  "name": "AXQ Capital",
+  "ats": "greenhouse",
+  "slug": "axq",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Bandwidth",
+  "ats": "greenhouse",
+  "slug": "bandwidth",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Base Power",
   "ats": "ashby",
   "slug": "base-power",
   "sectors": [
    "energy"
+  ]
+ },
+ {
+  "name": "Basecamp Research",
+  "ats": "ashby",
+  "slug": "basecamp-research",
+  "sectors": [
+   "bio",
+   "ai"
   ]
  },
  {
@@ -670,6 +711,15 @@
   ]
  },
  {
+  "name": "C3 AI",
+  "ats": "greenhouse",
+  "slug": "c3ascend",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Cala Health",
   "ats": "greenhouse",
   "slug": "calahealth",
@@ -684,6 +734,15 @@
   "slug": "calicolabs",
   "sectors": [
    "bio"
+  ]
+ },
+ {
+  "name": "Cambridge Consultants",
+  "ats": "greenhouse",
+  "slug": "cambridgeconsultantslimited",
+  "sectors": [
+   "chips",
+   "software"
   ]
  },
  {
@@ -1058,6 +1117,14 @@
   ]
  },
  {
+  "name": "DoorDash",
+  "ats": "greenhouse",
+  "slug": "doordashcanada",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Dropbox",
   "ats": "greenhouse",
   "slug": "dropbox",
@@ -1189,6 +1256,14 @@
   ]
  },
  {
+  "name": "Energy Solutions",
+  "ats": "greenhouse",
+  "slug": "energysolutionsinternships",
+  "sectors": [
+   "energy"
+  ]
+ },
+ {
   "name": "Engineers Gate",
   "ats": "greenhouse",
   "slug": "engineersgate",
@@ -1246,6 +1321,14 @@
   ]
  },
  {
+  "name": "Esri",
+  "ats": "greenhouse",
+  "slug": "studentprogram",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Etched",
   "ats": "ashby",
   "slug": "etched",
@@ -1293,6 +1376,14 @@
   "sectors": [
    "chips",
    "ai"
+  ]
+ },
+ {
+  "name": "Falcomm",
+  "ats": "workable",
+  "slug": "falcomm",
+  "sectors": [
+   "chips"
   ]
  },
  {
@@ -1427,6 +1518,14 @@
   "sectors": [
    "defense",
    "autonomy"
+  ]
+ },
+ {
+  "name": "Forward Networks",
+  "ats": "greenhouse",
+  "slug": "forwardnetworks",
+  "sectors": [
+   "software"
   ]
  },
  {
@@ -1585,6 +1684,14 @@
   ]
  },
  {
+  "name": "Graphcore",
+  "ats": "greenhouse",
+  "slug": "graphcore-early-careers",
+  "sectors": [
+   "chips"
+  ]
+ },
+ {
   "name": "Gravitics",
   "ats": "greenhouse",
   "slug": "graviticsinc",
@@ -1733,6 +1840,15 @@
   ]
  },
  {
+  "name": "HP IQ",
+  "ats": "greenhouse",
+  "slug": "hpiq",
+  "sectors": [
+   "ai",
+   "chips"
+  ]
+ },
+ {
   "name": "HPR (Hyannis Port Research)",
   "ats": "greenhouse",
   "slug": "hyannisportresearch",
@@ -1747,6 +1863,15 @@
   "sectors": [
    "defense",
    "chips"
+  ]
+ },
+ {
+  "name": "Huawei Canada",
+  "ats": "recruitee",
+  "slug": "huaweicanada",
+  "sectors": [
+   "chips",
+   "ai"
   ]
  },
  {
@@ -1807,11 +1932,35 @@
   ]
  },
  {
+  "name": "ICONIQ Capital",
+  "ats": "greenhouse",
+  "slug": "iconiqhandshake",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
+  "name": "ID.me",
+  "ats": "greenhouse",
+  "slug": "idmeuniversityrecruiting",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Ideogram",
   "ats": "ashby",
   "slug": "ideogram",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Illumio",
+  "ats": "ashby",
+  "slug": "illumio",
+  "sectors": [
+   "software"
   ]
  },
  {
@@ -1889,6 +2038,14 @@
   ]
  },
  {
+  "name": "Integra FEC",
+  "ats": "greenhouse",
+  "slug": "integrainterns",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
   "name": "Intrinsic",
   "ats": "greenhouse",
   "slug": "intrinsicrobotics",
@@ -1939,6 +2096,14 @@
   ]
  },
  {
+  "name": "Javelin Global Commodities",
+  "ats": "workable",
+  "slug": "javelin-global-commodities",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
   "name": "Jump Trading",
   "ats": "greenhouse",
   "slug": "jumptrading",
@@ -1969,6 +2134,14 @@
   "sectors": [
    "quant",
    "software"
+  ]
+ },
+ {
+  "name": "Keyrock",
+  "ats": "ashby",
+  "slug": "keyrock",
+  "sectors": [
+   "quant"
   ]
  },
  {
@@ -2352,6 +2525,14 @@
   ]
  },
  {
+  "name": "MORSE Corp",
+  "ats": "greenhouse",
+  "slug": "morsecorpcoop",
+  "sectors": [
+   "defense"
+  ]
+ },
+ {
   "name": "Moss",
   "ats": "ashby",
   "slug": "mossrobotics",
@@ -2438,6 +2619,11 @@
   "slug": "netflix",
   "host": "explore.jobs.netflix.net",
   "domain": "netflix.com",
+  "queries": [
+   "intern",
+   "internship",
+   "new grad"
+  ],
   "sectors": [
    "bigtech"
   ]
@@ -3326,6 +3512,15 @@
   ]
  },
  {
+  "name": "SharkNinja",
+  "ats": "greenhouse",
+  "slug": "sharkninjaoperatingllc",
+  "sectors": [
+   "chips",
+   "robotics"
+  ]
+ },
+ {
   "name": "Shield AI",
   "ats": "ashby",
   "slug": "shield",
@@ -3341,6 +3536,14 @@
   "slug": "sierra",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Sigma Computing",
+  "ats": "greenhouse",
+  "slug": "sigmacomputing",
+  "sectors": [
+   "software"
   ]
  },
  {
@@ -3428,6 +3631,14 @@
   ]
  },
  {
+  "name": "Smartsheet",
+  "ats": "greenhouse",
+  "slug": "smartsheetur",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Snorkel AI",
   "ats": "greenhouse",
   "slug": "snorkelai",
@@ -3474,6 +3685,14 @@
   "slug": "sourcegraph91",
   "sectors": [
    "software"
+  ]
+ },
+ {
+  "name": "Space Kinetic",
+  "ats": "greenhouse",
+  "slug": "spacekinetic",
+  "sectors": [
+   "space"
   ]
  },
  {
@@ -3644,6 +3863,14 @@
   "slug": "synthesia",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Tactile Medical",
+  "ats": "greenhouse",
+  "slug": "tactilemedical",
+  "sectors": [
+   "bio"
   ]
  },
  {
