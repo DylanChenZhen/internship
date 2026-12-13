@@ -255,7 +255,9 @@ class Update(unittest.TestCase):
     def test_a_second_run_the_same_day_keeps_one_history_line(self):
         build.update(self.dist, today=DAY)
         build.update(self.dist, today=DAY)
-        self.assertEqual(len(self.load("history.csv").splitlines()), 2)
+        lines = self.load("history.csv").splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[1].split(",")[:4], [DAY, "240", "240", "0"])     # what the first run added still counts
 
     def test_a_collapse_is_refused_and_nothing_is_written(self):
         build.update(self.dist, today=DAY)

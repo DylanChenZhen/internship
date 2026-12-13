@@ -322,12 +322,21 @@ def refresh_programs(today):
 def record_history(today, roles, report, seconds):
     path = os.path.join(DATA, "history.csv")
     header = ["date", "open", "added", "removed", "boards", "failing", "requests", "seconds"]
-    rows = []
+    rows, added, removed = [], report["added"], report["removed"]
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as fh:
-            rows = [r for r in csv.reader(fh) if r and r[0] != "date" and r[0] != today]
+            for row in csv.reader(fh):
+                if not row or row[0] == "date":
+                    continue
+                if row[0] != today:
+                    rows.append(row)
+                    continue
+                try:                                 # an earlier run today: the day's changes add up
+                    added, removed = added + int(row[2]), removed + int(row[3])
+                except (IndexError, ValueError):
+                    pass
     traffic = http.stats()
-    rows.append([today, len(roles), report["added"], report["removed"], report["boards"],
+    rows.append([today, len(roles), added, removed, report["boards"],
                  len(report["failed"]), traffic["requests"], int(seconds)])
     with open(path, "w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh, lineterminator="\n")

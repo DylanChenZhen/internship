@@ -52,7 +52,7 @@ data/companies.json ──► read 438 boards ──► keep student roles ─�
    there is one, whether a posting is for students, and labels it. The rules are written against real titles; the
    awkward ones are pinned in `tests/test_classify.py`.
 3. **Merge.** `tracker/build.py` folds today's postings into `data/roles.json`, which remembers the day each role
-   was first seen.
+   was first seen. `data/history.csv` keeps one line a day: roles open, added, removed, boards failing.
 4. **Publish.** The page in `site/` is copied to `dist/` next to one `data.json`. The browser filters it locally;
    there is no server and no framework. `.github/workflows/update.yml` runs all of this daily at 10:23 UTC,
    commits the changed data files and deploys `dist/` to GitHub Pages.
