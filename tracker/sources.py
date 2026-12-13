@@ -23,9 +23,11 @@ incomplete read.
 from __future__ import annotations
 
 import html
-import json
+import logging
 import re
+import time
 from datetime import datetime, timezone
+from urllib.parse import quote
 
 from . import http
 
@@ -75,6 +77,52 @@ def _rows(data, key):
     return rows
 
 
+def _pages(fetch_page, queries, step, limit, warn):
+    """Collect pages, preserving successful reads if a later request fails.
+
+    The server can impose a smaller page size than requested. Advance by
+    what it actually returned, and prefer an advertised total to page size.
+    An overlapping query can repeat an entire page from an earlier search.
+    """
+    out, complete = [], True
+    for query in queries:
+        offset, seen = 0, set()
+        total = None
+        try:
+            while offset < limit:
+                rows, count = fetch_page(query, offset)
+                # Some endpoints supply a total only on the first page.
+                if total is None and str(count).isdigit() and int(count) >= offset + len(rows):
+                    total = int(count)
+                if not rows:
+                    if total is not None and offset < total:
+                        raise http.FetchError("empty page before advertised total")
+                    break
+                if not all(isinstance(p, dict) for p in rows):
+                    raise http.FetchError("malformed postings page")
+                ids = {p.get("id_icims") or p.get("id") for p in rows}
+                if not ids - seen:
+                    raise http.FetchError("repeated page")
+                seen.update(ids)
+                out.extend(rows)
+                offset += len(rows)
+                if total is not None:
+                    if offset >= total:
+                        break
+                elif len(rows) < step:
+                    break
+            else:
+                raise http.FetchError("page limit reached")
+        except http.FetchError as exc:
+            if not out and (query == queries[-1] or exc.status == 429):
+                raise
+            warn("%s at offset %d: %s" % (query, offset, exc))
+            complete = False
+            if exc.status == 429:
+                break
+    return out, complete
+
+
 # --------------------------------------------------------------- Greenhouse
 
 def greenhouse(board):
@@ -102,7 +150,8 @@ def greenhouse(board):
             "posted": _day(p.get("first_published")),
             "hint": _join(hints, " | "),
         })
-    return out, True
+    total = (data.get("meta") or {}).get("total")
+    return out, not (isinstance(total, int) and len(out) < total)
 
 
 # -------------------------------------------------------------------- Lever
@@ -157,15 +206,17 @@ def ashby(board):
         if p.get("isListed") is False:
             continue
         url = p.get("jobUrl") or p.get("applyUrl") or ""
-        ext = p.get("id") or url.rstrip("/").rsplit("/", 1)[-1]
+        ext = p.get("id") or url.rstrip("/").removesuffix("/application").rsplit("/", 1)[-1]
         locations = [p.get("location")] + [
             s.get("location") for s in p.get("secondaryLocations") or [] if isinstance(s, dict)
         ]
         comp = p.get("compensation") if isinstance(p.get("compensation"), dict) else {}
+        address = (p.get("address") or {}).get("postalAddress") or {}
         out.append({
             "id": "ashby:%s:%s" % (slug, ext),
             "title": (p.get("title") or "").strip(),
             "location": _join(locations) + (" (Remote)" if p.get("isRemote") and "remote" not in str(p.get("location")).lower() else ""),
+            "country": address.get("addressCountry") or "",
             "url": url,
             "posted": _day(p.get("publishedAt")),
             "hint": p.get("employmentType") or "",
@@ -178,37 +229,35 @@ def ashby(board):
 
 # ---------------------------------------------------------- SmartRecruiters
 
-def smartrecruiters(board):
-    """Public postings API, 100 per page."""
+def smartrecruiters(board, warn=logging.warning):
+    """Public postings API, up to 100 per page."""
     slug = board["slug"]
-    out, offset, complete = [], 0, False
-    while offset < 3000:
+
+    def fetch_page(company, offset):
         data = http.get_json(
-            "https://api.smartrecruiters.com/v1/companies/%s/postings?limit=100&offset=%d" % (slug, offset)
+            "https://api.smartrecruiters.com/v1/companies/%s/postings?limit=100&offset=%d" % (company, offset)
         )
-        rows = _rows(data, "content")
-        for p in rows:
-            loc = p.get("location") or {}
-            place = loc.get("fullLocation") or _join(
-                [loc.get("city"), loc.get("region"), (loc.get("country") or "").upper()], ", "
-            )
-            if loc.get("remote") and "remote" not in place.lower():
-                place += " (Remote)"
-            out.append({
-                "id": "smartrecruiters:%s:%s" % (slug, p.get("id")),
-                "title": (p.get("name") or "").strip(),
-                "location": place,
-                "url": "https://jobs.smartrecruiters.com/%s/%s" % (slug, p.get("id")),
-                "posted": _day(p.get("releasedDate")),
-                "hint": _join([(p.get("typeOfEmployment") or {}).get("label"),
-                               (p.get("experienceLevel") or {}).get("label")], " | "),
-                "dept": (p.get("department") or {}).get("label") or "",
-            })
-        offset += 100
-        total = data.get("totalFound")
-        if len(rows) < 100 or (isinstance(total, int) and offset >= total):
-            complete = True
-            break
+        return _rows(data, "content"), data.get("totalFound")
+
+    rows, complete = _pages(fetch_page, [slug], 100, 3000, warn)
+    out = []
+    for p in rows:
+        loc = p.get("location") or {}
+        place = loc.get("fullLocation") or _join(
+            [loc.get("city"), loc.get("region"), (loc.get("country") or "").upper()], ", "
+        )
+        if loc.get("remote") and "remote" not in place.lower():
+            place += " (Remote)"
+        out.append({
+            "id": "smartrecruiters:%s:%s" % (slug, p.get("id")),
+            "title": (p.get("name") or "").strip(),
+            "location": place,
+            "url": "https://jobs.smartrecruiters.com/%s/%s" % (slug, p.get("id")),
+            "posted": _day(p.get("releasedDate")),
+            "hint": _join([(p.get("typeOfEmployment") or {}).get("label"),
+                           (p.get("experienceLevel") or {}).get("label")], " | "),
+            "dept": (p.get("department") or {}).get("label") or "",
+        })
     return out, complete
 
 
@@ -249,9 +298,27 @@ def workable(board):
             "location": place,
             "url": p.get("url") or p.get("shortlink") or "",
             "posted": _day(p.get("published_on") or p.get("created_at")),
-            "hint": p.get("employment_type") or "",
+            "hint": _join([p.get("employment_type"), p.get("experience")], " | "),
             "dept": p.get("department") or "",
             "desc": _clean(p.get("description")),
+        })
+    return out, True
+
+
+def recruitee(board):
+    """Public Recruitee careers site, including structured experience levels."""
+    slug = board["slug"]
+    data = http.get_json("https://%s.recruitee.com/api/offers/" % slug)
+    out = []
+    for p in _rows(data, "offers"):
+        out.append({
+            "id": "recruitee:%s:%s" % (slug, p.get("id")),
+            "title": (p.get("title") or "").strip(),
+            "location": p.get("location") or "",
+            "url": p.get("careers_url") or "",
+            "posted": _day(p.get("published_at")),
+            "hint": _join([p.get("employment_type_code"), p.get("experience_code")], " | "),
+            "dept": p.get("department") or "",
         })
     return out, True
 
@@ -348,90 +415,98 @@ _US_STATES = {
 }
 
 
-def amazon(board):
-    """amazon.jobs search JSON. A text search, so capped and incomplete."""
-    out, complete, seen = [], False, set()
-    for offset in range(0, 1000, 100):
+def amazon(board, warn=logging.warning):
+    """The internship keyword and student category each find roles the other misses."""
+    def fetch_page(query, offset):
         data = http.get_json(
-            "https://www.amazon.jobs/en/search.json?base_query=intern&result_limit=100"
-            "&offset=%d&sort=recent" % offset
+            "https://www.amazon.jobs/en/search.json?%s&result_limit=100&offset=%d&sort=recent" % (query, offset)
         )
-        rows = _rows(data, "jobs")
-        for p in rows:
-            ext = p.get("id_icims") or p.get("id")
-            if not ext or ext in seen:
-                continue
-            seen.add(ext)
-            city, state = (p.get("city") or "").strip(), (p.get("state") or "").strip()
-            country = (p.get("country_code") or "").strip().upper()
-            # The structured fields are right where `normalized_location` is
-            # sometimes not, and a bare "CA" would read as California.
-            if country in ("US", "USA") and city and state:
-                place = "%s, %s, USA" % (city, state.upper() if state.upper() in _US_STATES else state)
-            else:
-                place = p.get("normalized_location") or p.get("location") or ""
-            path = p.get("job_path") or ""
-            out.append({
-                "id": "amazon:amazon:%s" % ext,
-                "title": (p.get("title") or "").strip(),
-                "location": place,
-                "url": ("https://www.amazon.jobs" + path) if path else "https://www.amazon.jobs/en/jobs/%s" % ext,
-                "posted": _day(p.get("posted_date")),
-                "hint": "Intern" if str(p.get("is_intern")).lower() in ("true", "1") else "",
-                "dept": p.get("job_category") or "",
-                "desc": _clean(" ".join(str(p.get(k) or "") for k in
-                                        ("description_short", "basic_qualifications", "preferred_qualifications"))),
-            })
-        if len(rows) < 100 or offset + 100 >= int(data.get("hits") or 0):
-            complete = True
-            break
-    return out, complete
+        if isinstance(data, dict) and data.get("error"):
+            raise http.FetchError("Amazon search error")
+        return _rows(data, "jobs"), data.get("hits")
+
+    queries = ["base_query=intern", "business_category%5B%5D=studentprograms"]
+    rows, _ = _pages(fetch_page, queries, 100, 1000, warn)
+    out, seen = [], set()
+    for p in rows:
+        ext = p.get("id_icims") or p.get("id")
+        if not ext or ext in seen:
+            continue
+        seen.add(ext)
+        city, state = (p.get("city") or "").strip(), (p.get("state") or "").strip()
+        country = (p.get("country_code") or "").strip().upper()
+        # The structured fields are right where `normalized_location` is
+        # sometimes not, and a bare "CA" would read as California.
+        if country in ("US", "USA") and city and state:
+            place = "%s, %s, USA" % (city, state.upper() if state.upper() in _US_STATES else state)
+        else:
+            place = p.get("normalized_location") or p.get("location") or ""
+        path = p.get("job_path") or ""
+        hint = ""
+        if (str(p.get("is_intern")).lower() in ("true", "1")
+                or (p.get("primary_search_label") == "studentprograms.team-internships-for-students"
+                    and re.search(r"\b(?:engineer|scientist|developer)\b", p.get("title") or "", re.I))):
+            hint = "Intern"
+        elif p.get("primary_search_label") == "studentprograms.team-jobs-for-grads":
+            hint = "Entry level"  # only keep technical titles
+
+        out.append({
+            "id": "amazon:amazon:%s" % ext,
+            "title": (p.get("title") or "").strip(),
+            "location": place,
+            "url": ("https://www.amazon.jobs" + path) if path else "https://www.amazon.jobs/en/jobs/%s" % ext,
+            "posted": _day(p.get("posted_date")),
+            "hint": hint,
+            "dept": p.get("job_category") or "",
+            "desc": _clean(" ".join(str(p.get(k) or "") for k in
+                                    ("description_short", "basic_qualifications", "preferred_qualifications"))),
+        })
+    return out, False  # even all pages of both searches are only part of the board
 
 
 # ---------------------------------------------------------------- Eightfold
 
-def eightfold(board):
-    """Eightfold career sites (Microsoft, Netflix, ...): a text search."""
+def eightfold(board, warn=logging.warning):
+    """Eightfold career sites (Microsoft, Netflix, ...): keyword searches."""
     host, domain = board["host"], board.get("domain", "")
-    style = board.get("style", "v2")
+    pcsx = board.get("style") == "pcsx"
+    step = 10 if pcsx else 100
+
+    def fetch_page(query, start):
+        if pcsx:
+            if start:
+                time.sleep(5)  # small pages, and back-to-back requests get throttled
+            url = ("https://%s/api/pcsx/search?domain=%s&query=%s&start=%d&sort_by=timestamp"
+                   % (host, domain, quote(query), start))
+            data = http.get_json(url, browser=True)
+            data = data.get("data") if isinstance(data, dict) else None
+        else:
+            url = ("https://%s/api/apply/v2/jobs?domain=%s&query=%s&num=%d&start=%d&sort_by=timestamp"
+                   % (host, domain, quote(query), step, start))
+            data = http.get_json(url, browser=True)
+        return _rows(data, "positions"), data.get("count")
+
+    rows, _ = _pages(fetch_page, board.get("queries") or ["intern"], step, 600, warn)
     out, seen = [], set()
-    for query in board.get("queries") or ["intern"]:
-        start, step = 0, 100 if style == "v2" else 10
-        while start < 600:
-            if style == "pcsx":
-                url = ("https://%s/api/pcsx/search?domain=%s&query=%s&start=%d&sort_by=timestamp"
-                       % (host, domain, query.replace(" ", "%20"), start))
-                data = http.get_json(url, browser=True)
-                data = data.get("data") if isinstance(data, dict) else None
-                rows = _rows(data, "positions")
-            else:
-                url = ("https://%s/api/apply/v2/jobs?domain=%s&query=%s&num=%d&start=%d&sort_by=timestamp"
-                       % (host, domain, query.replace(" ", "%20"), step, start))
-                rows = _rows(http.get_json(url, browser=True), "positions")
-            fresh = 0
-            for p in rows:
-                ext = p.get("id")
-                if not ext or ext in seen:
-                    continue
-                seen.add(ext)
-                fresh += 1
-                locations = p.get("locations") or [p.get("location")]
-                link = p.get("canonicalPositionUrl") or p.get("positionUrl") or ""
-                if link.startswith("/"):
-                    link = "https://%s%s" % (host, link)
-                out.append({
-                    "id": "eightfold:%s:%s" % (board["slug"], ext),
-                    "title": (p.get("name") or "").strip(),
-                    "location": _join(str(x).replace(",", ", ").replace("  ", " ") for x in locations[:4] if x),
-                    "url": link or "https://%s/careers" % host,
-                    "posted": _day(p.get("postedTs") or p.get("t_create") or p.get("creationTs")),
-                    "hint": "",
-                    "dept": p.get("department") or "",
-                    "desc": _clean(p.get("job_description")),
-                })
-            start += len(rows) or step
-            if not rows or not fresh or len(rows) < step:
-                break
+    for p in rows:
+        ext = p.get("id")
+        if not ext or ext in seen:
+            continue
+        seen.add(ext)
+        locations = p.get("locations") or [p.get("location")]
+        link = p.get("canonicalPositionUrl") or p.get("positionUrl") or ""
+        if link.startswith("/"):
+            link = "https://%s%s" % (host, link)
+        out.append({
+            "id": "eightfold:%s:%s" % (board["slug"], ext),
+            "title": (p.get("name") or "").strip(),
+            "location": _join(str(x).replace(",", ", ").replace("  ", " ") for x in locations if x),
+            "url": link or "https://%s/careers" % host,
+            "posted": _day(p.get("postedTs") or p.get("t_create") or p.get("creationTs")),
+            "hint": "",
+            "dept": p.get("department") or "",
+            "desc": _clean(p.get("job_description")),
+        })
     return out, False  # a text search never proves a role is gone
 
 
@@ -442,6 +517,7 @@ READERS = {
     "smartrecruiters": smartrecruiters,
     "rippling": rippling,
     "workable": workable,
+    "recruitee": recruitee,
     "gem": gem,
     "pinpoint": pinpoint,
     "janestreet": janestreet,
@@ -454,10 +530,22 @@ def board_key(board) -> str:
     return "%s:%s" % (board["ats"], board["slug"])
 
 
-def read(board):
-    """(postings, complete) for one registry entry."""
+def read(board, warn=logging.warning):
+    """(postings, complete) for one registry entry. Report any gaps to warn."""
     reader = READERS.get(board.get("ats"))
     if reader is None:
         raise http.FetchError("no reader for %r" % board.get("ats"))
-    postings, complete = reader(board)
-    return [p for p in postings if p.get("title") and p.get("url")], complete
+    if reader in (smartrecruiters, amazon, eightfold):
+        postings, complete = reader(board, warn)
+    else:
+        postings, complete = reader(board)
+        if not complete:
+            warn("fewer postings than the board reported")
+    usable = [p for p in postings if p.get("title") and p.get("url")
+              and p["id"].rsplit(":", 1)[-1] not in ("", "None")]
+    if postings and not usable:
+        raise http.FetchError("no usable postings in nonempty response")
+    if len(usable) < len(postings):
+        warn("%d postings missing title, URL or ID" % (len(postings) - len(usable)))
+        complete = False
+    return usable, complete

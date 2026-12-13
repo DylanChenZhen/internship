@@ -8,6 +8,7 @@ is the same host, so a global cap alone would still let us lean on it).
 from __future__ import annotations
 
 import gzip
+import http.client
 import json
 import random
 import threading
@@ -16,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+from email.utils import parsedate_to_datetime
 
 # Generic on purpose: nothing here identifies the person running the tracker.
 UA = "Mozilla/5.0 (compatible; student-opportunity-tracker/1.0)"
@@ -67,6 +69,20 @@ def _decode(raw: bytes, encoding: str) -> bytes:
     return raw
 
 
+def _retry_after(headers):
+    """Retry-After can be a delay in seconds or an HTTP date."""
+    value = (headers or {}).get("Retry-After")
+    if not value:
+        return 0
+    try:
+        return int(value)
+    except ValueError:
+        try:
+            return parsedate_to_datetime(value).timestamp() - time.time()
+        except (ValueError, TypeError, OverflowError):
+            return 0
+
+
 def request(url, data=None, headers=None, timeout=25, retries=2, browser=False):
     """GET (or POST when `data` is given) and return the body as bytes."""
     hdrs = {
@@ -84,11 +100,13 @@ def request(url, data=None, headers=None, timeout=25, retries=2, browser=False):
 
     sem = _host_sem(url)
     last = None
+    delay = 0
     for attempt in range(retries + 1):
         if attempt:
             with _guard:
                 _stats["retries"] += 1
-            time.sleep(min(2 ** attempt + random.random(), 12))
+            time.sleep(max(delay, min(2 ** attempt + random.random(), 12)))
+            delay = 0
         req = urllib.request.Request(url, data=body, headers=hdrs)
         try:
             with sem:
@@ -100,12 +118,19 @@ def request(url, data=None, headers=None, timeout=25, retries=2, browser=False):
                 _stats["bytes"] += len(raw)
             return out
         except urllib.error.HTTPError as exc:
+            if exc.fp is not None:
+                exc.close()
             with _guard:
                 _stats["requests"] += 1
             last = FetchError("HTTP %s" % exc.code, exc.code)
             if exc.code not in RETRYABLE:
                 break
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError, EOFError, zlib.error) as exc:
+            delay = _retry_after(exc.headers)
+            if delay > 60:
+                break  # leave longer waits for the next run
+            if exc.code == 429 and delay <= 0:
+                delay = 10 * (attempt + 1)
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError, EOFError, zlib.error) as exc:
             reason = getattr(exc, "reason", exc)
             last = FetchError("%s: %s" % (type(exc).__name__, str(reason)[:120]))
     raise last or FetchError("request failed")

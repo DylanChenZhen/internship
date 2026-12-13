@@ -33,7 +33,11 @@
     insight: "Short programs that firms run to meet students early, most of them for first- and second-years: Jane Street's FTTP and INSIGHT, Optiver's FutureFocus and others like them. Jane Street's sessions are read from its own site every day.",
     startup: "Fellowships, grants, accelerators and student venture programs, for starting something of your own or working at a very young company.",
     research: "Summer research programs, lab internships and research fellowships: AI and computer science labs, neuroscience, national labs, NASA and CERN.",
-    companies: "Every company whose job board is read each morning, with the number of student roles open today. The name links to the board itself."
+    companies: "Each company links to its job boards. Counts show student roles in Jobs. Search results can miss postings, and a failed or incomplete read may include roles from an earlier check."
+  };
+  var COVERAGE = {
+    pending: "Awaiting first read", failed: "Could not read", incomplete: "Incomplete read",
+    empty: "Rechecking empty board", search: "Search results only"
   };
   var TRACKS = ["insight", "startup", "research"];
   var PAGE = 150;
@@ -99,6 +103,15 @@
 
   /* A program's status on the reader's day, which may be later than the build's. */
   function statusNow(p) {
+    if (p.live && p.sessions && p.sessions.length) {
+      // The earliest deadline belongs to one session. Others may still be open.
+      p.sessions = p.sessions.filter(function (s) { return !s.deadline || s.deadline >= TODAY; });
+      var dates = p.sessions.map(function (s) { return s.deadline; }).filter(Boolean).sort();
+      var places = p.sessions.map(function (s) { return s.where; }).filter(Boolean);
+      p.location = Array.from(new Set(places)).sort().join(", ");
+      p.deadline = dates[0];
+      return p.deadline ? "open" : p.sessions.length ? "rolling" : "closed";
+    }
     if (p.status === "open" && p.deadline && daysBetween(TODAY, p.deadline) < 0) return "closed";
     if (p.status === "upcoming" && p.opens && daysBetween(TODAY, p.opens) <= 0) {
       return p.deadline && daysBetween(TODAY, p.deadline) < 0 ? "closed" : "open";
@@ -377,6 +390,9 @@
     STATUS_ORDER.forEach(function (st) {
       var group = rows.filter(function (p) { return p._st === st; });
       if (!group.length) return;
+      if (st === "open") group.sort(function (a, b) {
+        return (a.deadline || "9999").localeCompare(b.deadline || "9999");
+      });
       list.appendChild(el("h2", { class: "group" }, STATUS[st], el("small", { text: num(group.length) })));
       if (STATUS_NOTE[st]) list.appendChild(el("p", { class: "group-note", text: STATUS_NOTE[st] }));
       group.forEach(function (p) { list.appendChild(programRow(p)); });
@@ -398,7 +414,11 @@
       var text = (n + " " + D.companies[n].s.map(function (s) { return SECTOR[s] || s; }).join(" ")).toLowerCase();
       return w.every(function (x) { return text.indexOf(x) >= 0; });
     });
-    $("count").textContent = num(names.length) + " companies read each morning";
+    var direct = (D.direct || []).filter(function (d) {
+      var text = (d.name + " " + (SECTOR[d.sector] || "")).toLowerCase();
+      return w.every(function (x) { return text.indexOf(x) >= 0; });
+    });
+    $("count").textContent = num(names.length) + " tracked automatically · " + num(direct.length) + " to check by hand";
     Object.keys(SECTOR).forEach(function (sector) {
       var group = names.filter(function (n) { return D.companies[n].s[0] === sector; });
       if (!group.length) return;
@@ -408,17 +428,21 @@
       var ul = el("ul", { class: "cos" });
       group.forEach(function (n) {
         var c = D.companies[n];
-        ul.appendChild(el("li", { class: c.n ? "has" : null }, out(c.u, n), el("span", { class: "n", text: c.n ? String(c.n) : "" })));
+        var links = el("span");
+        [c.u].concat(c.more || []).forEach(function (url, i) {
+          var label = i ? "Board " + (i + 1) : n;
+          var link = out(url, label);
+          if (i) link.setAttribute("aria-label", n + ", " + label);
+          links.appendChild(i ? el("small", null, link) : link);
+          if (c.status && c.status[i]) links.appendChild(el("small", { text: COVERAGE[c.status[i]] }));
+        });
+        ul.appendChild(el("li", { class: c.n ? "has" : null }, links, el("span", { class: "n", text: c.n ? String(c.n) : "" })));
       });
       list.appendChild(ul);
     });
-    var direct = (D.direct || []).filter(function (d) {
-      var text = (d.name + " " + (SECTOR[d.sector] || "")).toLowerCase();
-      return w.every(function (x) { return text.indexOf(x) >= 0; });
-    });
     if (direct.length) {
       list.appendChild(el("h2", { class: "group" }, "Check these yourself", el("small", { text: num(direct.length) + " employers" })));
-      list.appendChild(el("p", { class: "group-note", text: "These employers do not publish a job board that can be read automatically, so their roles are not in the Jobs list. Each name goes to the employer's own student or careers page." }));
+      list.appendChild(el("p", { class: "group-note", text: "The tracker does not read these boards. Each link goes to the employer's student or careers page." }));
       var dl = el("ul", { class: "cos" });
       direct.forEach(function (d) { dl.appendChild(el("li", null, out(d.url, d.name), el("span", { class: "n", text: SECTOR[d.sector] || "" }))); });
       list.appendChild(dl);
@@ -453,10 +477,14 @@
 
     $("n-jobs").textContent = num(D.roles.length);
     TRACKS.forEach(function (t) { $("n-" + t).textContent = num(D.programs.filter(function (p) { return p.track === t; }).length); });
-    $("n-companies").textContent = num(Object.keys(D.companies).length);
-    var stamp = new Date(D.generated);
-    $("stamp").textContent = "Last read " + stamp.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + ". " +
-      num(s.boards) + " job boards" + (s.failing ? ", " + s.failing + " not reachable today (their last known roles are kept)." : ", all reachable.");
+    $("n-companies").textContent = num(Object.keys(D.companies).length + (D.direct || []).length);
+    var stamp = new Date(D.checked || D.generated), coverage = s.coverage || {};
+    var details = Object.keys(COVERAGE).filter(function (k) { return coverage[k]; }).map(function (k) {
+      return COVERAGE[k] + " (" + num(coverage[k]) + ")";
+    });
+    $("stamp").textContent = (D.checked ? "Boards checked " : "Site built ") +
+      stamp.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + ". " +
+      num(s.boards) + " job boards" + (details.length ? " · " + details.join(" · ") : "") + ".";
   }
 
   /* -------------------------------------------------------------- draw */
@@ -472,6 +500,9 @@
       if (left < strip.scrollLeft || left + b.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 24);
     });
     $("about").textContent = ABOUT[tab];
+    if (tab === "insight" && D.roles.some(function (r) { return r.k === "program"; })) {
+      $("about").appendChild(el("a", { href: "#tab=jobs&kind=program", text: " See programs on employer job boards." }));
+    }
     $("sort-wrap").hidden = tab !== "jobs";
     $("q").placeholder = tab === "jobs" ? "Search roles, companies, cities" : tab === "companies" ? "Search companies" : "Search programs";
     if ($("q").value !== state.q) $("q").value = state.q;

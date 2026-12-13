@@ -5,6 +5,7 @@ import os
 import tempfile
 import unittest
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from tracker import build
 
@@ -114,6 +115,27 @@ class Merge(unittest.TestCase):
         roles, state, _ = build.merge([read([posting(1)], complete=False)], roles, state, later(1))
         roles, state, _ = build.merge([read([posting(1), posting(2)], complete=False)], roles, state, later(2))
         self.assertEqual([r.get("missed") for r in roles], [None, None])
+
+    def test_an_error_is_not_evidence_of_an_empty_board(self):
+        roles, state, _ = self.seed()
+        roles, state, _ = build.merge([read([], error="HTTP 429")], roles, state, later(1))
+        roles, state, _ = build.merge([read([])], roles, state, later(2))
+        self.assertEqual(ids(roles), ["1", "2"])
+        self.assertTrue(state["failing"][KEY]["empty"])
+
+    def test_a_failed_page_keeps_new_results_and_protects_older_ones(self):
+        roles, state, _ = self.seed()
+        partial = dict(read([posting(3)], complete=False), warning="HTTP 429 on page two")
+        roles, state, report = build.merge([partial], roles, state, later(1))
+        self.assertEqual(ids(roles), ["1", "2", "3"])
+        self.assertEqual(state["partial"][KEY], partial["warning"])
+        self.assertEqual(report["warnings"], [("Acme", KEY, partial["warning"])])
+        roles, state, _ = build.merge([partial], roles, state, later(6))
+        self.assertEqual(ids(roles), ["1", "2", "3"])
+        roles, state, _ = build.merge([read([posting(3), posting(4)])], roles, state, later(7))
+        self.assertEqual(ids(roles), ["3", "4"])
+        self.assertIsNone(roles[-1]["first_seen"])  # page two is readable again
+        self.assertEqual(state["partial"], {})
 
     def test_new_rules_are_not_news(self):
         roles, state, _ = build.merge([read([posting(1)])], [], {}, DAY, rules="a")
@@ -318,6 +340,33 @@ class Update(unittest.TestCase):
         lines = self.load("history.csv").splitlines()
         self.assertEqual(len(lines), 2)
         self.assertEqual(lines[1].split(",")[:4], [DAY, "240", "240", "0"])     # what the first run added still counts
+
+    def test_every_board_is_linked_and_unread_is_distinct_from_no_openings(self):
+        boards = self.boards + [dict(self.boards[0], slug="campus")]
+        state = {"known": ["greenhouse:co0", "greenhouse:co1", "greenhouse:co2"],
+                 "partial": {"greenhouse:co1": "", "greenhouse:co2": "missing page"},
+                 "failing": {"greenhouse:co3": {"error": "HTTP 429"}}}
+        data = build.write_site([], boards, state, DAY, self.dist)
+        self.assertEqual(data["stats"]["coverage"], {"pending": 1, "search": 1, "incomplete": 1, "failed": 1})
+        self.assertEqual(data["companies"]["Co 0"]["more"], ["https://job-boards.greenhouse.io/campus"])
+        self.assertEqual(data["companies"]["Co 0"]["status"], {1: "pending"})
+        self.assertEqual(len(data["companies"]), 4)
+
+    def test_a_collapsed_program_feed_does_not_replace_the_last_good_copy(self):
+        self.write("live.json", {"checked": DAY, "janestreet": [{"id": i} for i in range(5)]})
+        before = self.load("live.json")
+        with patch("tracker.programs.janestreet", return_value=[{"id": 0}]):
+            note = self.saved[3](later(1))
+        self.assertIn(DAY, note)
+        self.assertEqual(self.load("live.json"), before)
+
+    def test_missing_registry_cannot_clear_the_state(self):
+        build.update(self.dist, today=DAY)
+        before = self.load("roles.json")
+        self.write("companies.json", [])
+        with self.assertRaises(build.Refused):
+            build.update(self.dist, today=later(1))
+        self.assertEqual(self.load("roles.json"), before)
 
     def test_a_collapse_is_refused_and_nothing_is_written(self):
         build.update(self.dist, today=DAY)

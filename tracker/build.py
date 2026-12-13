@@ -47,6 +47,7 @@ BOARD_URL = {
     "ashby": "https://jobs.ashbyhq.com/%s",
     "smartrecruiters": "https://jobs.smartrecruiters.com/%s",
     "workable": "https://apply.workable.com/%s/",
+    "recruitee": "https://%s.recruitee.com/",
     "rippling": "https://ats.rippling.com/%s/jobs",
     "gem": "https://jobs.gem.com/%s",
     "pinpoint": "https://%s.pinpointhq.com/",
@@ -99,10 +100,11 @@ def fetch(boards):
     """Read every board. One bad board never stops the run."""
     def one(board):
         started = time.time()
+        warnings = []
         try:
-            postings, complete = sources.read(board)
+            postings, complete = sources.read(board, warn=warnings.append)
             return {"board": board, "postings": postings, "complete": complete, "error": None,
-                    "seconds": time.time() - started}
+                    "warning": ", ".join(warnings), "seconds": time.time() - started}
         except Exception as exc:  # noqa: BLE001
             return {"board": board, "postings": [], "complete": False,
                     "error": "%s: %s" % (type(exc).__name__, str(exc)[:160]), "seconds": time.time() - started}
@@ -132,7 +134,7 @@ def rules_version():
         return hashlib.sha1(fh.read()).hexdigest()[:12]
 
 
-def _keep(result, key, day, reasons):
+def keep(result, key, day, reasons):
     """The student roles among one board's postings, by id."""
     board = result["board"]
     sectors = board.get("sectors") or []
@@ -144,18 +146,21 @@ def _keep(result, key, day, reasons):
             continue
         first = kept.get(record["id"])
         if first:                                  # the same role listed once per location
-            if record["location"] and record["location"] not in first["location"]:
+            if record["location"] and record["location"] not in first["location"].split("; "):
                 first["location"] = "; ".join(x for x in (first["location"], record["location"]) if x)
-                first["regions"] = sorted(set(first["regions"]) | set(record["regions"]), key=REGION_ORDER.index)
+            first["regions"] = sorted(set(first["regions"]) | set(record["regions"]), key=REGION_ORDER.index)
+            if record.get("remote"):
+                first["remote"] = True
             continue
+        record["board"] = key
+        record["company"] = board["name"]
+        kept[record["id"]] = record
+    for record in kept.values():
         if not record["regions"]:
             if home is None:
                 home = _home_region(result["postings"]) or ""
             if home:
                 record["regions"] = [home]
-        record["board"] = key
-        record["company"] = board["name"]
-        kept[record["id"]] = record
     return kept
 
 
@@ -169,20 +174,27 @@ def merge(results, previous, state, today, rules=None):
     failing = dict(state.get("failing") or {})
     same_rules = rules is None or state.get("rules") == rules
     roles, reasons = {}, Counter()
-    report = {"failed": [], "partial": 0, "postings": 0, "carried": 0, "unread": 0}
+    partial = {}
+    report = {"failed": [], "warnings": [], "postings": 0, "carried": 0, "unread": 0}
 
     for result in results:
         board = result["board"]
         key = sources.board_key(board)
         old = before.get(key, {})
         report["postings"] += len(result["postings"])
-        kept = {} if result["error"] else _keep(result, key, day, reasons)
+        kept = {} if result["error"] else keep(result, key, day, reasons)
 
         problem = result["error"]
-        if not problem and old and not kept and (len(old) >= 5 or not result["postings"]):
+        if not problem and result["complete"] and old and not kept and (len(old) >= 5 or not result["postings"]):
             problem = "listed no student roles (had %d)" % len(old)
         if problem:
-            entry = dict(failing.get(key) or {"since": today, "runs": 0})
+            entry = dict(failing.get(key) or {})
+            # A network failure is not a prior confirmation of an empty board.
+            empty = not result["error"]
+            if not entry or bool(entry.get("empty")) != empty:
+                entry = {"since": today, "runs": 0}
+                if empty:
+                    entry["empty"] = True
             entry["runs"] += 1
             entry["error"] = problem
             waited = _days(today, entry["since"])
@@ -198,18 +210,21 @@ def merge(results, previous, state, today, rules=None):
                 continue
         failing.pop(key, None)
 
-        news = key in known and same_rules          # a board's first read, or new rules, is not news
+        news = key in known and same_rules and not (state.get("partial") or {}).get(key)
         for rid, record in kept.items():
             was = old.get(rid)
             record["first_seen"] = was.get("first_seen") if was else (today if news else None)
             roles[rid] = record
         if not result["complete"]:
-            report["partial"] += 1
+            warning = result.get("warning") or ""
+            partial[key] = warning
+            if warning:
+                report["warnings"].append((board["name"], key, warning))
             for rid, role in old.items():
                 if rid in roles:
                     continue
                 missed = role.get("missed") or today
-                if _days(today, missed) <= PARTIAL_DAYS:
+                if _days(today, missed) <= (FAIL_DAYS if warning else PARTIAL_DAYS):
                     roles[rid] = dict(role, missed=missed)
         known.add(key)
 
@@ -222,8 +237,10 @@ def merge(results, previous, state, today, rules=None):
         "added": sum(1 for r in out if r["id"] not in previous_ids),
         "removed": len(previous_ids - set(roles)),
         "boards": len(results),
+        "partial": len(partial),
     })
-    new_state = {"known": sorted(known & live), "failing": {k: v for k, v in failing.items() if k in live}}
+    new_state = {"known": sorted(known & live), "failing": {k: v for k, v in failing.items() if k in live},
+                 "partial": partial}
     if rules:
         new_state["rules"] = rules
     return out, new_state, report
@@ -263,10 +280,13 @@ def site_roles(roles):
         row = grouped.get(key)
         if row is None:
             row = grouped[key] = {
-                "c": role["company"], "t": role["title"], "k": role["kind"], "f": role["fields"],
+                "c": role["company"], "t": role["title"], "k": role["kind"], "f": [],
                 "m": [], "r": [], "l": [], "p": None, "n": None,
             }
         row["l"].append([role["location"], role["url"]])
+        for field in role["fields"]:
+            if field not in row["f"]:
+                row["f"].append(field)
         for term in role.get("terms") or []:
             if term not in row["m"]:
                 row["m"].append(term)
@@ -311,17 +331,35 @@ def write_site(roles, boards, state, today, dist, stamp=None):
     rows = site_roles(shown)
     open_at = Counter(row["c"] for row in rows)
     companies = {}
-    for board in boards:
-        entry = companies.setdefault(board["name"], {"s": board.get("sectors") or [], "u": board_url(board)})
-        entry["n"] = open_at.get(board["name"], 0)
+    known = set(state.get("known") or [])
     failing = state.get("failing") or {}
+    partial = state.get("partial") or {}
+    coverage = Counter()
+    for board in boards:
+        name, key, url = board["name"], sources.board_key(board), board_url(board)
+        entry = companies.setdefault(name, {"s": board.get("sectors") or [], "n": open_at[name]})
+        if "u" not in entry:
+            entry["u"] = url
+        else:
+            entry.setdefault("more", []).append(url)
+        if key in failing:
+            status = "empty" if failing[key].get("empty") else "failed"
+        elif key not in known:
+            status = "pending"
+        elif key in partial:
+            status = "incomplete" if partial[key] else "search"
+        else:
+            continue
+        coverage[status] += 1
+        entry.setdefault("status", {})[len(entry.get("more", []))] = status
     data = {
         "generated": stamp or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "checked": state.get("checked"),
         "today": today,
         "stats": {
             "roles": len(rows), "postings": len(shown), "aged": len(roles) - len(shown), "companies": len(companies),
             "hiring": sum(1 for c in companies.values() if c["n"]), "boards": len(boards),
-            "failing": len(failing),
+            "failing": coverage["failed"] + coverage["empty"], "coverage": coverage,
         },
         "roles": rows,
         "programs": programs.prepare(listing, today),
@@ -337,11 +375,14 @@ def write_site(roles, boards, state, today, dist, stamp=None):
 
 def refresh_programs(today):
     """Read Jane Street's program feed; keep yesterday's copy if it cannot be read."""
+    previous = read_json("live.json", {})
     try:
-        found = programs.janestreet()
+        found = programs.janestreet(today)
+        if not found or len(found) < COLLAPSE * len(previous.get("janestreet") or []):
+            raise http.FetchError("only %d programs returned" % len(found))
     except Exception as exc:  # noqa: BLE001
         return "Jane Street programs not refreshed (%s); showing the copy read on %s" % (
-            str(exc)[:120], read_json("live.json", {}).get("checked", "no earlier day"))
+            str(exc)[:120], previous.get("checked", "no earlier day"))
     with open(os.path.join(DATA, "live.json"), "w", encoding="utf-8") as fh:
         json.dump({"checked": today, "janestreet": found}, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
@@ -384,8 +425,9 @@ def summary(today, roles, data, report, note, seconds):
         "%d more postings are open but not shown: internships and new-grad roles up more than %d days that "
         "are not open all year (%d open postings in all)." % (data["stats"]["aged"], MAX_AGE, len(roles)),
         "",
-        "%d boards read in %.0f s · %d requests · %.1f MB · %d postings examined · %d programs listed" % (
-            report["boards"], seconds, traffic["requests"], traffic["bytes"] / 1e6, report["postings"],
+        "%d of %d boards reached (%d partial) in %.0f s · %d requests · %.1f MB · %d postings examined · %d programs listed" % (
+            report["boards"] - report["unread"], report["boards"], report["partial"],
+            seconds, traffic["requests"], traffic["bytes"] / 1e6, report["postings"],
             len(data["programs"])),
         "",
         "Kept by kind: " + ", ".join("%s %d" % kv for kv in Counter(r["kind"] for r in roles).most_common()),
@@ -394,8 +436,11 @@ def summary(today, roles, data, report, note, seconds):
     ]
     if note:
         lines += ["", "> " + note]
+    if report["warnings"]:
+        lines += ["", "### Incomplete responses", ""]
+        lines += ["- %s (`%s`) — %s" % (name, key, message) for name, key, message in report["warnings"]]
     if report["failed"]:
-        lines += ["", "### Boards that could not be read (%d)" % len(report["failed"]), "",
+        lines += ["", "### Failed or unexpectedly empty boards (%d)" % len(report["failed"]), "",
                   "| Company | Board | Runs failing | Error |", "|---|---|---:|---|"]
         lines += ["| %s | `%s` | %d | %s |" % (name, key, runs, error.replace("|", "/"))
                   for name, key, error, runs in report["failed"]]
@@ -409,6 +454,8 @@ def update(dist, force=False, today=None):
     started = time.time()
     today = today or datetime.now(timezone.utc).date().isoformat()
     boards = read_json("companies.json", [])
+    if not boards:
+        raise Refused("The board registry is missing or empty.")
     previous = read_json("roles.json", [])
     state = read_json("boards.json", {})
 
@@ -422,6 +469,7 @@ def update(dist, force=False, today=None):
                           % (len(roles), len(previous)))
 
     note = refresh_programs(today)
+    state["checked"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     write_rows("roles.json", roles)
     with open(os.path.join(DATA, "boards.json"), "w", encoding="utf-8") as fh:
         json.dump(state, fh, ensure_ascii=False, indent=1, sort_keys=True)

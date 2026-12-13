@@ -186,6 +186,41 @@ class JaneStreet(unittest.TestCase):
         with self.assertRaises(http.FetchError):
             programs.janestreet()
 
+    def test_matching_survives_card_layout_and_name_changes(self):
+        http.get_text = lambda *a, **kw: """
+          <a data-x="1" href='https://www.janestreet.com/join-jane-street/programs-and-events/insight/?ref=a'>
+            <section class='hidden program-card'>
+              <h2 class='new program-title'>Insight</h2>
+              <p class='description extra'>Research <b>and</b> trading.</p>
+            </section>
+          </a>"""
+        http.get_json = lambda *a, **kw: FEED + [
+            {"name": " INSIGHT ", "sessions": [
+                FEED[0]["sessions"][0], {"office": "OFF-SITE", "deadline": "2027-01-08"}]}]
+        row = next(p for p in programs.janestreet(TODAY) if p["id"] == "jane-street-insight")
+        self.assertEqual(row["summary"], "Research and trading.")
+        self.assertEqual([s["where"] for s in row["sessions"]], ["London", "Virtual", "New York"])
+        self.assertTrue(row["url"].endswith("/insight/"))
+
+    def test_feed_only_sessions_need_an_active_deadline(self):
+        http.get_json = lambda *a, **kw: FEED + [
+            {"name": "New Event", "sessions": [{"deadline": TODAY}]},
+            {"name": "Retired", "sessions": [{"deadline": ""}]},
+            {"name": "Old Event", "sessions": [{"deadline": "2025-01-01"}]}]
+        found = {p["name"]: p for p in programs.janestreet(TODAY)}
+        self.assertNotIn("Retired", found)
+        self.assertNotIn("Old Event", found)
+        self.assertEqual(found["New Event"]["url"], programs.JS_PAGE)
+        self.assertIsNone(found["New Event"]["apply_url"])
+
+    def test_malformed_or_empty_feed_cannot_erase_deadlines(self):
+        for feed in ([], {"error": "temporarily unavailable"},
+                     [{"name": "AMP", "sessions": [{"deadline": "2027-02-30"}]}]):
+            with self.subTest(feed=feed):
+                http.get_json = lambda *a, **kw: feed
+                with self.assertRaises(http.FetchError):
+                    programs.janestreet(TODAY)
+
 
 class Years(unittest.TestCase):
     def test_years_from_a_description(self):
@@ -193,6 +228,10 @@ class Years(unittest.TestCase):
         self.assertEqual(programs.years_from("High school seniors and freshmen"), ["hs", "first-year"])
         self.assertEqual(programs.years_from("PhD students in any field"), ["grad"])
         self.assertEqual(programs.years_from("Everyone is welcome"), ["any"])
+        self.assertEqual(programs.years_from("Undergraduate students"),
+                         ["first-year", "sophomore", "junior", "senior"])
+        self.assertEqual(programs.years_from("Undergraduates and graduate students"),
+                         ["first-year", "sophomore", "junior", "senior", "grad"])
 
 
 if __name__ == "__main__":
