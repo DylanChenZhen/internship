@@ -159,6 +159,14 @@ class Merge(unittest.TestCase):
         self.assertEqual(report["postings"], 4)
 
 
+class BoardLinks(unittest.TestCase):
+    def test_a_board_links_to_the_page_people_can_open(self):
+        self.assertEqual(build.board_url(ACME), "https://job-boards.greenhouse.io/acme")
+        self.assertEqual(build.board_url({"ats": "lever", "slug": "acme"}), "https://jobs.lever.co/acme")
+        # Lever keeps its European customers on another host; the usual address answers 404 for them.
+        self.assertEqual(build.board_url({"ats": "lever", "slug": "acme", "eu": True}), "https://jobs.eu.lever.co/acme")
+
+
 class SiteRows(unittest.TestCase):
     def role(self, n, title, location, **more):
         base = {"id": "greenhouse:acme:%d" % n, "company": "Acme", "title": title, "kind": "intern",

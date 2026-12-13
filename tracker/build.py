@@ -82,6 +82,8 @@ def board_url(board):
         return BOARD_URL_FIXED[ats]
     if ats == "eightfold":
         return "https://%s/careers" % board["host"]
+    if ats == "lever" and board.get("eu"):
+        return "https://jobs.eu.lever.co/%s" % board["slug"]
     return BOARD_URL[ats] % board["slug"]
 
 
