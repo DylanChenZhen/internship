@@ -1,0 +1,411 @@
+{
+ "checked": "2026-12-13",
+ "janestreet": [
+  {
+   "id": "jane-street-amp",
+   "name": "AMP",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "hs"
+   ],
+   "summary": "A five-week summer program for same-year high school graduates who have experienced barriers to access and opportunity within advanced STEM educational experiences.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/amp/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/amp/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "New York",
+     "dates": "June 29th - July 31st, 2026",
+     "deadline": "2026-03-11"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-bridge",
+   "name": "Bridge",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "first-year",
+    "sophomore"
+   ],
+   "summary": "Take an inside look at our Strategy and Product or Institutional Sales and Trading in this interactive, daylong program for first- and second-year university students.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/bridge/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/bridge/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "New York",
+     "dates": "November 12 to 14, 2026",
+     "deadline": "2026-09-27"
+    },
+    {
+     "where": "London",
+     "dates": "April 1st - April 3rd, 2027",
+     "deadline": "2027-01-03"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-focus",
+   "name": "FOCUS",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "first-year"
+   ],
+   "summary": "Students currently enrolled in their first year of university, who have experienced barriers to access and opportunity with advanced STEM educational experiences, are introduced to Jane Street in this fun and engaging multi-day program.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/focus/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/focus/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "London",
+     "dates": "January 13th - January 16th, 2027",
+     "deadline": "2026-11-08"
+    },
+    {
+     "where": "New York",
+     "dates": "January 11th - January 14th, 2027",
+     "deadline": "2026-11-15"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-fttp",
+   "name": "FTTP",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "first-year"
+   ],
+   "summary": "First-year university students learn about our trading and technology models for a couple of days in our office.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/fttp/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/fttp/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "Hong Kong",
+     "dates": "May 20th - May 23rd, 2026",
+     "deadline": "2026-03-15"
+    },
+    {
+     "where": "London",
+     "dates": "March 21st - March 25th, 2027",
+     "deadline": "2027-01-03"
+    },
+    {
+     "where": "Hong Kong",
+     "dates": "March 21st - March 24th, 2027",
+     "deadline": "2027-01-31"
+    },
+    {
+     "where": "New York",
+     "dates": "March 21st - March 25th, 2027",
+     "deadline": "2027-01-31"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-graduate-research-fellowship",
+   "name": "Graduate Research Fellowship",
+   "org": "Jane Street",
+   "track": "research",
+   "type": "Research program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "grad"
+   ],
+   "summary": "Our Graduate Research Fellowship is aimed specifically at PhD students only (not faculty). It is a financial award — one year of tuition and fees plus a $50,000 stipend — to recognize excellence in mathematics, computer science, physics, and statistics. This program supports students while they continue their studies at their home institution.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/graduate-research-fellowship/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/graduate-research-fellowship/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "OFF / SITE",
+     "dates": null,
+     "deadline": "2026-11-16"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-in-focus",
+   "name": "IN FOCUS",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "grad"
+   ],
+   "summary": "Over the course of a few days, undergraduates and graduate students, who have experienced barriers to access and opportunity with advanced STEM educational experiences, explore our trading, software development, and strategy and product teams in this interactive program. Please note: IN FOCUS program dates are moving to May 2027. Applications will re-open at a later date.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/in-focus/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/in-focus/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "New York",
+     "dates": "January 11th - January 16th, 2027",
+     "deadline": "2025-10-25"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-insight",
+   "name": "INSIGHT",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "any"
+   ],
+   "summary": "Self-identifying women, transgender, and/or gender-expansive individuals learn how we use math and computer science to solve real-world problems in this interactive multi-day program.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/insight/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/insight/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "New York",
+     "dates": "January 4th - January 9th, 2027",
+     "deadline": "2026-10-25"
+    },
+    {
+     "where": "Hong Kong",
+     "dates": "January 3rd - January 10th, 2027",
+     "deadline": "2026-11-08"
+    },
+    {
+     "where": "London",
+     "dates": "April 5th - April 10th, 2027",
+     "deadline": "2027-01-03"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-portal",
+   "name": "Portal",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "any"
+   ],
+   "summary": "University students can spend a few days with Jane Street, learning how we use math and computer science to solve real-world problems, without making the trip to one of our offices.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/portal/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/portal/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "Singapore",
+     "dates": "Thursday, 18 June - Sunday, 21 June, 2026",
+     "deadline": "2026-05-03"
+    },
+    {
+     "where": "Sydney",
+     "dates": "April 1st - April 4th, 2027 (Trading and Research) and April 8th - April 11th, 2027 (Software Engineering)",
+     "deadline": "2027-02-28"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-preview",
+   "name": "Preview",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "grad"
+   ],
+   "summary": "Current university students including undergraduate, graduate, and PhD students are invited to learn about Jane Street in this fun and engaging day-long program.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/preview/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/preview/",
+   "rolling": false,
+   "sessions": [],
+   "live": true
+  },
+  {
+   "id": "jane-street-see",
+   "name": "SEE",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "any"
+   ],
+   "summary": "University students explore how we use math and computer science to solve real-world problems in this educational multi-day program.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/see/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/see/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "Hong Kong",
+     "dates": "5 - 10 July 2026 (Trading and Research, Strategy and Product) and 7 - 12 July 2026 (Software Engineering)",
+     "deadline": "2026-05-24"
+    },
+    {
+     "where": "Hong Kong",
+     "dates": "December 8th - 14th, 2026 (Software Engineering) and December 11th - 17th, 2026 (Trading and Research)",
+     "deadline": "2026-09-27"
+    },
+    {
+     "where": "London",
+     "dates": "March 29th - April 3rd, 2027",
+     "deadline": "2027-01-03"
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-visiting-researcher",
+   "name": "Visiting Researcher",
+   "org": "Jane Street",
+   "track": "research",
+   "type": "Research program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "any"
+   ],
+   "summary": "Trading on the world’s electronic markets is highly competitive, and that challenge has led us to pursue cutting-edge research in machine learning, programmable hardware, applied mathematics, and compiler design, among other fields. An important part of how we’ve approached this work is by engaging and collaborating with academic researchers.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/visiting-researcher/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/visiting-researcher/",
+   "rolling": true,
+   "sessions": [
+    {
+     "where": "New York / London / Hong Kong",
+     "dates": null,
+     "deadline": null
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-visiting-researcher-program-type-systems",
+   "name": "Visiting Researcher Program: Type Systems",
+   "org": "Jane Street",
+   "track": "research",
+   "type": "Research program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "grad"
+   ],
+   "summary": "This program invites individuals who have just completed their PhD and are about to join a university faculty to conduct research at Jane Street. It's geared toward type system researchers who are excited to work on formal aspects of extensions to OCaml that we've been designing and implementing.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/visiting-researcher-program-type-systems/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/visiting-researcher-program-type-systems/",
+   "rolling": true,
+   "sessions": [
+    {
+     "where": "New York / London",
+     "dates": null,
+     "deadline": null
+    }
+   ],
+   "live": true
+  },
+  {
+   "id": "jane-street-wise",
+   "name": "WiSE",
+   "org": "Jane Street",
+   "track": "insight",
+   "type": "Insight program",
+   "fields": [
+    "quant",
+    "software"
+   ],
+   "topics": [],
+   "years": [
+    "first-year"
+   ],
+   "summary": "Self-identifying women, transgender, and/or gender-expansive students about to start their first year of university learn how math and computer science are used to solve real-world problems in this interactive multi-day program.",
+   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/wise/",
+   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/wise/",
+   "rolling": false,
+   "sessions": [
+    {
+     "where": "London",
+     "dates": "16th August - 19th August, 2026",
+     "deadline": "2026-06-14"
+    },
+    {
+     "where": "New York",
+     "dates": "July 22nd - July 25th, 2026",
+     "deadline": "2026-06-14"
+    },
+    {
+     "where": "Hong Kong",
+     "dates": "January 27th - January 30th, 2027",
+     "deadline": "2026-12-13"
+    }
+   ],
+   "live": true
+  }
+ ]
+}

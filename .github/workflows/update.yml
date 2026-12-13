@@ -6,13 +6,20 @@ on:
     # GitHub drops scheduled runs queued at the top of the hour most often.
     - cron: "23 10 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Publish even if the number of open roles fell sharply"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - "tracker/**"
       - "site/**"
+      - "tests/**"
       - "data/companies.json"
       - "data/programs.json"
+      - "data/direct.json"
       - ".github/workflows/update.yml"
 
 permissions:
@@ -27,18 +34,35 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Probe the sources
+      # Standard library only: the runner's own Python is enough, nothing to install.
+      - name: Test
         run: |
           python3 --version
-          python3 -m tracker probe
-          mkdir -p dist && cp -R site/. dist/
+          python3 -m unittest
+
+      # Exits non-zero, writing nothing, if the run looks wrong as a whole.
+      # Yesterday's site then stays up and GitHub emails the failure.
+      - name: Read every board and build the site
+        run: python3 -m tracker update ${{ inputs.force && '--force' || '' }}
+
+      - name: Commit the day's data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/roles.json data/boards.json data/history.csv data/live.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed today."
+          else
+            git commit --quiet -m "Data for $(date -u +%F)"
+            git push || { git pull --rebase && git push; }
+          fi
 
       - uses: actions/configure-pages@v6
 

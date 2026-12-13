@@ -1,0 +1,155 @@
+"""Programs: when one counts as open, and reading Jane Street's own feed."""
+
+import unittest
+
+from tracker import http, programs
+
+TODAY = "2026-12-13"
+
+PAGE = """
+<a href="/join-jane-street/programs-and-events/insight/" class="insight">
+  <div class="program-card hidden"><h3 class="program-title">INSIGHT</h3>
+  <p class="status">ACCEPTING APPLICATIONS</p>
+  <p class="description">First- and second-year students learn about trading &amp; technology.</p></div></a>
+<a href="/join-jane-street/programs-and-events/in-focus/" class="in-focus">
+  <div class="program-card"><h3 class="program-title">IN FOCUS</h3>
+  <p class="status">ACCEPTING APPLICATIONS</p>
+  <p class="description">A program for students in their penultimate year.</p></div></a>
+<a href="/join-jane-street/programs-and-events/visiting-researcher/" class="visiting-researcher">
+  <div class="program-card"><h3 class="program-title">Visiting Researcher</h3>
+  <p class="description">PhD students spend a term with our research group.</p></div></a>
+<a href="/join-jane-street/programs-and-events/preview/" class="preview">
+  <div class="program-card"><h3 class="program-title">Preview</h3>
+  <p class="description">A look at life here.</p></div></a>
+"""
+FEED = [
+    {"name": "INSIGHT", "sessions": [
+        {"office": "NYC", "dates": "March 1st - 3rd, 2027", "deadline": "2027-01-31T23:59:00-05:00"},
+        {"office": "LDN", "dates": "February 2nd - 4th, 2027", "deadline": "2027-01-03T23:59:00+00:00"},
+        {"office": "HKG", "dates": "", "deadline": ""}]},
+    {"name": "IN FOCUS", "sessions": [{"office": "NYC", "dates": "January 2026", "deadline": "2025-10-25T23:59:00-04:00"}]},
+    {"name": "Visiting Researcher", "sessions": [{"office": "NYC-LDN-HKG", "dates": "", "deadline": "2099-12-31T00:00:00Z"}]},
+    "not a program",
+]
+
+
+class Status(unittest.TestCase):
+    CASES = [
+        ({"dates_status": "announced", "deadline": "2027-01-15"}, "open"),
+        ({"dates_status": "announced", "deadline": TODAY}, "open"),               # the last day still counts
+        ({"dates_status": "announced", "deadline": "2026-12-12"}, "closed"),
+        ({"dates_status": "announced", "opens": "2026-12-17", "deadline": "2027-02-01"}, "upcoming"),
+        ({"dates_status": "announced", "opens": "2026-12-17"}, "upcoming"),
+        ({"dates_status": "announced", "opens": "2026-08-01"}, "open"),           # open, with no deadline given
+        ({"dates_status": "announced"}, "open"),
+        ({"dates_status": "rolling"}, "rolling"),
+        ({"dates_status": "announced", "rolling": True, "deadline": "2027-01-04"}, "open"),   # a date beats "rolling"
+        ({"dates_status": "not_yet_announced", "deadline": "2026-02-01"}, "tba"),
+        ({"dates_status": "closed_for_cycle", "deadline": "2027-02-01"}, "closed"),
+    ]
+
+    def test_curated(self):
+        for program, expected in self.CASES:
+            with self.subTest(program=program):
+                self.assertEqual(programs.status(program, TODAY), expected)
+
+    def test_live(self):
+        def live(*deadlines, **more):
+            return dict({"live": True, "sessions": [{"deadline": d, "where": "X", "dates": None} for d in deadlines]},
+                        **more)
+        self.assertEqual(programs.status(live("2026-11-01", "2027-01-03"), TODAY), "open")
+        self.assertEqual(programs.status(live("2026-11-01"), TODAY), "closed")
+        self.assertEqual(programs.status(live(None, rolling=True), TODAY), "rolling")
+        self.assertEqual(programs.status(live(), TODAY), "tba")
+
+
+class Prepare(unittest.TestCase):
+    def test_order_and_what_is_published(self):
+        listing = [
+            {"id": "c", "name": "Closed", "org": "Z", "track": "research", "dates_status": "closed_for_cycle"},
+            {"id": "b", "name": "Later", "org": "B", "track": "research", "dates_status": "announced",
+             "deadline": "2027-03-01", "evidence": "a quote", "source_urls": ["https://example.org"]},
+            {"id": "n", "name": "No date", "org": "A", "track": "startup", "dates_status": "announced"},
+            {"id": "a", "name": "Sooner", "org": "Y", "track": "insight", "dates_status": "announced",
+             "deadline": "2027-01-02", "note": ""},
+            {"id": "u", "name": "Soon", "org": "C", "track": "insight", "dates_status": "announced",
+             "opens": "2027-01-10", "deadline": "2027-02-01"},
+            {"id": "r", "name": "Rolling", "org": "D", "track": "startup", "dates_status": "rolling"},
+            {"id": "t", "name": "Unannounced", "org": "E", "track": "startup", "dates_status": "not_yet_announced"},
+        ]
+        rows = programs.prepare(listing, TODAY)
+        self.assertEqual([r["id"] for r in rows], ["a", "b", "n", "u", "r", "t", "c"])
+        self.assertEqual([r["status"] for r in rows], ["open", "open", "open", "upcoming", "rolling", "tba", "closed"])
+        self.assertNotIn("evidence", rows[1])
+        self.assertNotIn("source_urls", rows[1])
+        self.assertNotIn("note", rows[0])              # empty values are left out
+
+    def test_a_live_program_shows_only_sessions_still_open(self):
+        program = {"id": "j", "name": "INSIGHT", "org": "Jane Street", "track": "insight", "live": True,
+                   "verified_at": "2026-12-12", "sessions": [
+                       {"where": "London", "dates": "Feb", "deadline": "2026-12-01"},
+                       {"where": "New York", "dates": "Mar", "deadline": "2027-01-31"},
+                       {"where": "Hong Kong", "dates": "Mar", "deadline": "2027-01-03"}]}
+        row = programs.prepare([program], TODAY)[0]
+        self.assertEqual([s["where"] for s in row["sessions"]], ["New York", "Hong Kong"])
+        self.assertEqual(row["deadline"], "2027-01-03")
+        self.assertEqual(row["location"], "Hong Kong, New York")
+        self.assertEqual(row["verified_at"], "2026-12-12")          # the day the feed was last read
+        self.assertEqual(row["status"], "open")
+
+
+class JaneStreet(unittest.TestCase):
+    def setUp(self):
+        self.saved = (http.get_text, http.get_json)
+        http.get_text = lambda url, **kw: PAGE
+        http.get_json = lambda url, **kw: FEED
+
+    def tearDown(self):
+        http.get_text, http.get_json = self.saved
+
+    def test_cards_and_sessions(self):
+        found = {p["name"]: p for p in programs.janestreet()}
+        self.assertEqual(sorted(found), ["IN FOCUS", "INSIGHT", "Preview", "Visiting Researcher"])
+        insight = found["INSIGHT"]
+        self.assertEqual(insight["id"], "jane-street-insight")
+        self.assertEqual(insight["url"], "https://www.janestreet.com/join-jane-street/programs-and-events/insight/")
+        self.assertEqual(insight["summary"], "First- and second-year students learn about trading & technology.")
+        self.assertEqual(insight["years"], ["first-year", "sophomore"])
+        self.assertEqual(insight["track"], "insight")
+        # Soonest deadline first; a session with no deadline in the feed is a retired one.
+        self.assertEqual(insight["sessions"], [
+            {"where": "London", "dates": "February 2nd - 4th, 2027", "deadline": "2027-01-03"},
+            {"where": "New York", "dates": "March 1st - 3rd, 2027", "deadline": "2027-01-31"}])
+        self.assertEqual(found["IN FOCUS"]["years"], ["junior"])
+        self.assertEqual(found["Preview"]["sessions"], [])
+
+    def test_the_badge_on_the_page_is_never_trusted(self):
+        """Every card carries "ACCEPTING APPLICATIONS" in its markup; only the deadlines say what is open."""
+        rows = {r["name"]: r for r in programs.prepare(programs.janestreet(), TODAY)}
+        self.assertEqual(rows["INSIGHT"]["status"], "open")
+        self.assertEqual(rows["IN FOCUS"]["status"], "closed")
+        self.assertEqual(rows["Preview"]["status"], "tba")
+
+    def test_an_always_open_program(self):
+        researcher = {p["name"]: p for p in programs.janestreet()}["Visiting Researcher"]
+        self.assertTrue(researcher["rolling"])
+        self.assertEqual(researcher["track"], "research")
+        self.assertEqual(researcher["sessions"], [{"where": "New York / London / Hong Kong", "dates": None, "deadline": None}])
+        self.assertEqual(programs.status(researcher, TODAY), "rolling")
+
+    def test_a_changed_page_is_an_error_not_an_empty_list(self):
+        http.get_text = lambda url, **kw: "<html><body>Redesigned.</body></html>"
+        with self.assertRaises(http.FetchError):
+            programs.janestreet()
+
+
+class Years(unittest.TestCase):
+    def test_years_from_a_description(self):
+        self.assertEqual(programs.years_from("For first- and second-year students."), ["first-year", "sophomore"])
+        self.assertEqual(programs.years_from("High school seniors and freshmen"), ["hs", "first-year"])
+        self.assertEqual(programs.years_from("PhD students in any field"), ["grad"])
+        self.assertEqual(programs.years_from("Everyone is welcome"), ["any"])
+
+
+if __name__ == "__main__":
+    unittest.main()

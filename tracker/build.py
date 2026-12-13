@@ -1,0 +1,399 @@
+"""The daily run: read every board, keep the student roles, remember what was seen, write the site.
+
+State lives in three small files under data/, each written one record per line
+so a day's commit is a short diff of what actually changed:
+
+    roles.json    every open student role, with the day it was first seen
+    boards.json   boards read at least once, and any that are failing now
+    history.csv   one line of totals per day
+
+A role is only ever dropped on evidence. If a board cannot be read today its
+roles are carried forward untouched, a board that suddenly lists nothing is
+believed only when it still lists nothing the next day, and a board that can
+only be searched (not listed in full) gets a few days' grace before an unseen
+role is let go. A run that looks wrong as a whole is refused: nothing is
+written and yesterday's site stays up.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+import shutil
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timezone
+
+from . import classify, http, programs, sources
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+SITE = os.path.join(ROOT, "site")
+
+WORKERS = 16
+FAIL_DAYS = 7        # days an unreadable board's last known roles are carried
+PARTIAL_DAYS = 4     # days a role may go unseen on a board that cannot be listed in full
+COLLAPSE = 0.6       # refuse to publish when open roles fall below this share of the last run
+REGION_ORDER = ("us", "canada", "europe", "asia", "other")
+
+BOARD_URL = {
+    "greenhouse": "https://job-boards.greenhouse.io/%s",
+    "lever": "https://jobs.lever.co/%s",
+    "ashby": "https://jobs.ashbyhq.com/%s",
+    "smartrecruiters": "https://jobs.smartrecruiters.com/%s",
+    "workable": "https://apply.workable.com/%s/",
+    "rippling": "https://ats.rippling.com/%s/jobs",
+    "gem": "https://jobs.gem.com/%s",
+    "pinpoint": "https://%s.pinpointhq.com/",
+}
+BOARD_URL_FIXED = {
+    "janestreet": "https://www.janestreet.com/join-jane-street/open-roles/",
+    "amazon": "https://www.amazon.jobs/en/teams/internships-for-students",
+}
+
+
+class Refused(Exception):
+    """Today's run looks wrong as a whole; nothing is written."""
+
+
+# ------------------------------------------------------------------ files
+
+def read_json(name, default):
+    path = os.path.join(DATA, name)
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def write_rows(name, rows):
+    """A JSON array with one record per line: diffs show exactly what changed."""
+    path = os.path.join(DATA, name)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in rows) + "\n]\n")
+
+
+def board_url(board):
+    ats = board["ats"]
+    if ats in BOARD_URL_FIXED:
+        return BOARD_URL_FIXED[ats]
+    if ats == "eightfold":
+        return "https://%s/careers" % board["host"]
+    return BOARD_URL[ats] % board["slug"]
+
+
+def _days(later, earlier):
+    return (date.fromisoformat(later) - date.fromisoformat(earlier)).days
+
+
+# ------------------------------------------------------------------ fetch
+
+def fetch(boards):
+    """Read every board. One bad board never stops the run."""
+    def one(board):
+        started = time.time()
+        try:
+            postings, complete = sources.read(board)
+            return {"board": board, "postings": postings, "complete": complete, "error": None,
+                    "seconds": time.time() - started}
+        except Exception as exc:  # noqa: BLE001
+            return {"board": board, "postings": [], "complete": False,
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:160]), "seconds": time.time() - started}
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        return list(pool.map(one, boards))
+
+
+# ------------------------------------------------------------------ merge
+
+def _home_region(postings):
+    """Where a board's jobs mostly are; used for a role whose location says nothing."""
+    seen = Counter()
+    for p in postings:
+        found, _ = classify.regions(p.get("location") or "")
+        for region in found:
+            seen[region] += 1
+    if not seen:
+        return None
+    region, n = seen.most_common(1)[0]
+    return region if n >= 0.7 * sum(seen.values()) else None
+
+
+def rules_version():
+    """Changes whenever the classifier does, so that a change of rules is never reported as news."""
+    with open(classify.__file__, "rb") as fh:
+        return hashlib.sha1(fh.read()).hexdigest()[:12]
+
+
+def _keep(result, key, day, reasons):
+    """The student roles among one board's postings, by id."""
+    board = result["board"]
+    sectors = board.get("sectors") or []
+    kept, home = {}, None
+    for posting in result["postings"]:
+        record, why = classify.classify(posting, sectors, day)
+        if record is None:
+            reasons[why] += 1
+            continue
+        first = kept.get(record["id"])
+        if first:                                  # the same role listed once per location
+            if record["location"] and record["location"] not in first["location"]:
+                first["location"] = "; ".join(x for x in (first["location"], record["location"]) if x)
+                first["regions"] = sorted(set(first["regions"]) | set(record["regions"]), key=REGION_ORDER.index)
+            continue
+        if not record["regions"]:
+            if home is None:
+                home = _home_region(result["postings"]) or ""
+            if home:
+                record["regions"] = [home]
+        record["board"] = key
+        record["company"] = board["name"]
+        kept[record["id"]] = record
+    return kept
+
+
+def merge(results, previous, state, today, rules=None):
+    """Fold today's postings into yesterday's roles. Returns (roles, state, report)."""
+    day = date.fromisoformat(today)
+    before = {}
+    for role in previous:
+        before.setdefault(role["board"], {})[role["id"]] = role
+    known = set(state.get("known") or [])
+    failing = dict(state.get("failing") or {})
+    same_rules = rules is None or state.get("rules") == rules
+    roles, reasons = {}, Counter()
+    report = {"failed": [], "partial": 0, "postings": 0, "carried": 0, "unread": 0}
+
+    for result in results:
+        board = result["board"]
+        key = sources.board_key(board)
+        old = before.get(key, {})
+        report["postings"] += len(result["postings"])
+        kept = {} if result["error"] else _keep(result, key, day, reasons)
+
+        problem = result["error"]
+        if not problem and old and not kept and (len(old) >= 5 or not result["postings"]):
+            problem = "listed no student roles (had %d)" % len(old)
+        if problem:
+            entry = dict(failing.get(key) or {"since": today, "runs": 0})
+            entry["runs"] += 1
+            entry["error"] = problem
+            waited = _days(today, entry["since"])
+            # An unreadable board keeps its roles for a week; an empty one is believed the next day.
+            carry = waited <= FAIL_DAYS if result["error"] else waited < 1
+            if carry or result["error"]:
+                failing[key] = entry
+                report["failed"].append((board["name"], key, problem, entry["runs"]))
+                report["unread"] += 1 if result["error"] else 0
+                if carry:
+                    roles.update(old)
+                    report["carried"] += len(old)
+                continue
+        failing.pop(key, None)
+
+        news = key in known and same_rules          # a board's first read, or new rules, is not news
+        for rid, record in kept.items():
+            was = old.get(rid)
+            record["first_seen"] = was.get("first_seen") if was else (today if news else None)
+            roles[rid] = record
+        if not result["complete"]:
+            report["partial"] += 1
+            for rid, role in old.items():
+                if rid in roles:
+                    continue
+                missed = role.get("missed") or today
+                if _days(today, missed) <= PARTIAL_DAYS:
+                    roles[rid] = dict(role, missed=missed)
+        known.add(key)
+
+    # A board removed from the registry takes its roles with it.
+    live = {sources.board_key(r["board"]) for r in results}
+    out = sorted(roles.values(), key=lambda r: r["id"])
+    previous_ids = {r["id"] for r in previous}
+    report.update({
+        "reasons": reasons,
+        "added": sum(1 for r in out if r["id"] not in previous_ids),
+        "removed": len(previous_ids - set(roles)),
+        "boards": len(results),
+    })
+    new_state = {"known": sorted(known & live), "failing": {k: v for k, v in failing.items() if k in live}}
+    if rules:
+        new_state["rules"] = rules
+    return out, new_state, report
+
+
+# ------------------------------------------------------------------- site
+
+def site_roles(roles):
+    """One row per company and title; a role open in four cities is one row with four links."""
+    grouped = {}
+    for role in roles:
+        key = (role["company"], role["title"].lower(), role["kind"])
+        row = grouped.get(key)
+        if row is None:
+            row = grouped[key] = {
+                "c": role["company"], "t": role["title"], "k": role["kind"], "f": role["fields"],
+                "m": [], "r": [], "l": [], "p": None, "n": None,
+            }
+        row["l"].append([role["location"], role["url"]])
+        for term in role.get("terms") or []:
+            if term not in row["m"]:
+                row["m"].append(term)
+        for region in role.get("regions") or []:
+            if region not in row["r"]:
+                row["r"].append(region)
+        for src, dst in (("posted", "p"), ("first_seen", "n")):
+            if role.get(src) and (row[dst] is None or role[src] > row[dst]):
+                row[dst] = role[src]
+        for src, dst in (("degree", "g"), ("years", "y")):
+            for value in role.get(src) or []:
+                row.setdefault(dst, [])
+                if value not in row[dst]:
+                    row[dst].append(value)
+        if role.get("coop"):
+            row["o"] = 1
+        if role.get("remote"):
+            row["w"] = 1
+        if role.get("pay") and "$" not in row:
+            row["$"] = role["pay"]
+    rows = list(grouped.values())
+    for row in rows:
+        row["l"].sort()
+        for key in ("p", "n"):
+            if row[key] is None:
+                del row[key]
+    rows.sort(key=lambda r: (r["c"].lower(), r["t"].lower()))
+    rows.sort(key=lambda r: max(r.get("n") or "", r.get("p") or ""), reverse=True)     # newest first
+    return rows
+
+
+def write_site(roles, boards, state, today, dist, stamp=None):
+    """Copy the static shell and write the one data file it reads."""
+    if os.path.isdir(dist):
+        shutil.rmtree(dist)
+    shutil.copytree(SITE, dist)
+
+    listing = list(read_json("programs.json", []))
+    live = read_json("live.json", {})
+    listing += [dict(entry, verified_at=live.get("checked")) for entry in live.get("janestreet") or []]
+    rows = site_roles(roles)
+    open_at = Counter(row["c"] for row in rows)
+    companies = {}
+    for board in boards:
+        entry = companies.setdefault(board["name"], {"s": board.get("sectors") or [], "u": board_url(board)})
+        entry["n"] = open_at.get(board["name"], 0)
+    failing = state.get("failing") or {}
+    data = {
+        "generated": stamp or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "today": today,
+        "stats": {
+            "roles": len(rows), "postings": len(roles), "companies": len(companies),
+            "hiring": sum(1 for c in companies.values() if c["n"]), "boards": len(boards),
+            "failing": len(failing),
+        },
+        "roles": rows,
+        "programs": programs.prepare(listing, today),
+        "companies": companies,
+        "direct": read_json("direct.json", []),
+    }
+    with open(os.path.join(dist, "data.json"), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
+    return data
+
+
+# -------------------------------------------------------------------- run
+
+def refresh_programs(today):
+    """Read Jane Street's program feed; keep yesterday's copy if it cannot be read."""
+    try:
+        found = programs.janestreet()
+    except Exception as exc:  # noqa: BLE001
+        return "Jane Street programs not refreshed (%s); showing the copy read on %s" % (
+            str(exc)[:120], read_json("live.json", {}).get("checked", "no earlier day"))
+    with open(os.path.join(DATA, "live.json"), "w", encoding="utf-8") as fh:
+        json.dump({"checked": today, "janestreet": found}, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+    return None
+
+
+def record_history(today, roles, report, seconds):
+    path = os.path.join(DATA, "history.csv")
+    header = ["date", "open", "added", "removed", "boards", "failing", "requests", "seconds"]
+    rows = []
+    if os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as fh:
+            rows = [r for r in csv.reader(fh) if r and r[0] != "date" and r[0] != today]
+    traffic = http.stats()
+    rows.append([today, len(roles), report["added"], report["removed"], report["boards"],
+                 len(report["failed"]), traffic["requests"], int(seconds)])
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh, lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def summary(today, roles, data, report, note, seconds):
+    traffic = http.stats()
+    lines = [
+        "## Opportunities · %s" % today, "",
+        "**%d** open student roles (%d postings) at %d of %d companies · **+%d** new, **−%d** gone" % (
+            data["stats"]["roles"], len(roles), data["stats"]["hiring"], data["stats"]["companies"],
+            report["added"], report["removed"]),
+        "",
+        "%d boards read in %.0f s · %d requests · %.1f MB · %d postings examined · %d programs listed" % (
+            report["boards"], seconds, traffic["requests"], traffic["bytes"] / 1e6, report["postings"],
+            len(data["programs"])),
+        "",
+        "Kept by kind: " + ", ".join("%s %d" % kv for kv in Counter(r["kind"] for r in roles).most_common()),
+        "",
+        "Set aside: " + (", ".join("%s %d" % kv for kv in report["reasons"].most_common()) or "nothing"),
+    ]
+    if note:
+        lines += ["", "> " + note]
+    if report["failed"]:
+        lines += ["", "### Boards that could not be read (%d)" % len(report["failed"]), "",
+                  "| Company | Board | Runs failing | Error |", "|---|---|---:|---|"]
+        lines += ["| %s | `%s` | %d | %s |" % (name, key, runs, error.replace("|", "/"))
+                  for name, key, error, runs in report["failed"]]
+        lines += ["", "Their last known roles are carried for up to %d days (%d roles today)." % (
+            FAIL_DAYS, report["carried"])]
+    return "\n".join(lines) + "\n"
+
+
+def update(dist, force=False, today=None):
+    """The whole daily run. Returns the Markdown summary."""
+    started = time.time()
+    today = today or datetime.now(timezone.utc).date().isoformat()
+    boards = read_json("companies.json", [])
+    previous = read_json("roles.json", [])
+    state = read_json("boards.json", {})
+
+    results = fetch(boards)
+    roles, state, report = merge(results, previous, state, today, rules_version())
+    if not force:
+        if report["unread"] > len(boards) / 2:
+            raise Refused("%d of %d boards could not be read: not publishing." % (report["unread"], len(boards)))
+        if len(previous) >= 200 and len(roles) < COLLAPSE * len(previous):
+            raise Refused("%d roles today against %d last run: not publishing. Re-run with --force if this is real."
+                          % (len(roles), len(previous)))
+
+    note = refresh_programs(today)
+    write_rows("roles.json", roles)
+    with open(os.path.join(DATA, "boards.json"), "w", encoding="utf-8") as fh:
+        json.dump(state, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        fh.write("\n")
+    seconds = time.time() - started
+    record_history(today, roles, report, seconds)
+    data = write_site(roles, boards, state, today, dist)
+    return summary(today, roles, data, report, note, seconds)
+
+
+def rebuild(dist, today=None):
+    """Write the site from the committed state, without touching the network."""
+    today = today or datetime.now(timezone.utc).date().isoformat()
+    boards = read_json("companies.json", [])
+    data = write_site(read_json("roles.json", []), boards, read_json("boards.json", {}), today, dist)
+    return "%d roles, %d programs written to %s" % (data["stats"]["roles"], len(data["programs"]), dist)

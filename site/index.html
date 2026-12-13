@@ -3,9 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opportunities</title>
+<title>Opportunities: internships, programs and research, checked daily</title>
+<meta name="description" content="Internships, new-grad roles, discovery programs, startup fellowships and research programs in AI, engineering, neurotech and quant. Read from employers' own job boards every morning.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/LeagueSpartan-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<p>Coming online.</p>
+<a class="skip" href="#list">Skip to the list</a>
+
+<header class="top wrap">
+  <div class="mast">
+    <h1 class="mark">Opportunities
+      <svg class="stroke" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9.5c38-5.2 71-6.4 108-4.6 41 2 78 4.900 121 2.300 24-1.400 45-2.900 65-2.100"/></svg>
+    </h1>
+    <p class="lede">Internships, programs and research worth applying to, read from each employer's own job board every morning.</p>
+    <p class="tally" id="tally" aria-live="polite">Loading today's list.</p>
+  </div>
+  <section class="soon" aria-labelledby="soon-h">
+    <h2 id="soon-h">Closing next</h2>
+    <ol id="soon"></ol>
+  </section>
+</header>
+
+<nav class="tabs wrap" aria-label="Sections">
+  <div class="tablist" id="tabs">
+    <button type="button" data-tab="jobs" aria-current="true">Jobs <span class="n" id="n-jobs"></span></button>
+    <button type="button" data-tab="insight">Discovery programs <span class="n" id="n-insight"></span></button>
+    <button type="button" data-tab="startup">Startup programs <span class="n" id="n-startup"></span></button>
+    <button type="button" data-tab="research">Research <span class="n" id="n-research"></span></button>
+    <button type="button" data-tab="companies">Companies <span class="n" id="n-companies"></span></button>
+  </div>
+</nav>
+
+<main class="wrap" id="main">
+  <p class="about" id="about"></p>
+
+  <div class="tools" id="tools">
+    <label class="search">
+      <span class="sr">Search</span>
+      <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="sort" id="sort-wrap">Sort by
+      <select id="sort">
+        <option value="new">Newest</option>
+        <option value="company">Company</option>
+      </select>
+    </label>
+    <button class="plain filters-toggle" id="filters-toggle" type="button" aria-controls="facets" aria-expanded="false">Filters</button>
+    <button class="plain" id="clear" type="button" hidden>Clear filters</button>
+  </div>
+
+  <div class="facets" id="facets"></div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list" tabindex="-1"></div>
+  <button class="more-rows" id="more" hidden>Show more</button>
+</main>
+
+<footer class="foot wrap">
+  <p id="stamp"></p>
+  <p>Jobs come straight from employers' public job boards and link to the original posting. Programs are checked by hand against the organiser's own page; each one shows the day it was last checked, so confirm dates there before you rely on them. Not affiliated with any company listed.</p>
+  <p><a href="https://github.com/DylanChenZhen/internship">How this works, and how to add a company</a></p>
+</footer>
+
+<noscript><p class="wrap">This page needs JavaScript to show the list. The data is in <a href="data.json">data.json</a>.</p></noscript>
+<script src="app.js" defer></script>
 </body>
 </html>

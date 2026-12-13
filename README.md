@@ -1,1 +1,153 @@
-# internship
+# Opportunities
+
+Internships, new-grad roles, discovery programs, startup programs and research
+programs in AI, engineering, neurotech and quant, on one page that rebuilds
+itself every morning.
+
+**Live site: https://dylanchenzhen.github.io/internship/**
+
+## What is on it
+
+| Section | What it holds | Where it comes from |
+|---|---|---|
+| Jobs | About 1,900 open internships, co-ops, new-grad roles and company fellowships at 430 companies | Read every day from each employer's own job board |
+| Discovery programs | Short programs firms run to meet students early: Jane Street FTTP and INSIGHT, Optiver FutureFocus, SIG Discovery and others | Jane Street's are read daily from its site; the rest are checked by hand |
+| Startup programs | Fellowships, grants, accelerators, student venture funds | Checked by hand |
+| Research | Summer research programs, lab internships, research fellowships (AI and CS labs, neuroscience, national labs, NASA, CERN) | Checked by hand |
+| Companies | Every company read, by industry, plus a list of employers to check yourself | `data/companies.json`, `data/direct.json` |
+
+### How jobs are sorted
+
+Each role gets several independent labels, so "AI internships at robotics
+companies in the US for Summer 2027" is four clicks:
+
+- **Type**: internship (co-ops, working students and thesis projects included), new grad, fellowship, program.
+- **Field**, what the work is: AI & ML, software, quant & trading, hardware & embedded, robotics & controls,
+  mechanical & aerospace, science & neuro, data, product & design, general. A role can carry up to three:
+  "Software Engineer Intern, Machine Learning" is both AI and software.
+- **Industry**, what the company does: AI, neurotech, biotech & health, robotics, autonomy & vehicles,
+  space & aviation, defense, chips & hardware, energy & climate, trading firms & funds, big tech, software.
+- **Term**, as the posting states it. A season with no year is taken to be the next one.
+- **Where**: United States, Canada, Europe, Asia-Pacific, elsewhere, remote.
+- **Degree**: whether the title asks for a PhD, a master's or an MBA.
+
+Sales, marketing, recruiting and similar roles are left out, as are senior
+roles, technician and trade jobs, and "general application" forms.
+
+Programs are grouped by what you can do about them today: taking
+applications (soonest deadline first), opening soon, open all year, dates not
+announced yet, closed for this cycle.
+
+## How it works
+
+```
+data/companies.json ──► read 438 boards ──► keep student roles ──► merge with yesterday ──► dist/
+   (the registry)        (16 at a time)       (tracker/classify.py)   (data/roles.json)      site + data.json
+```
+
+1. **Read.** `tracker/sources.py` asks each board's public JSON feed for its postings: Greenhouse, Lever, Ashby,
+   SmartRecruiters, Rippling, Workable, Gem and Pinpoint boards, plus Amazon, Microsoft, Netflix and Jane Street.
+   One request returns a whole board in most cases: about 470 requests and 44,000 postings in 15 to 25 seconds.
+2. **Classify.** `tracker/classify.py` decides from the title, and from the board's own employment-type field when
+   there is one, whether a posting is for students, and labels it. The rules are written against real titles; the
+   awkward ones are pinned in `tests/test_classify.py`.
+3. **Merge.** `tracker/build.py` folds today's postings into `data/roles.json`, which remembers the day each role
+   was first seen.
+4. **Publish.** The page in `site/` is copied to `dist/` next to one `data.json`. The browser filters it locally;
+   there is no server and no framework. `.github/workflows/update.yml` runs all of this daily at 10:23 UTC,
+   commits the changed data files and deploys `dist/` to GitHub Pages.
+
+The code uses only the Python standard library (3.9 or newer), so the workflow installs nothing.
+
+### What keeps a bad day from reaching the site
+
+- A board that cannot be read keeps its last known roles for a week. Roles are dropped only on evidence.
+- A board that suddenly lists no student roles is believed only if it still lists none the next day.
+- Boards that can only be searched, not listed in full (Amazon, Microsoft, Netflix), get four days' grace before
+  an unseen role is dropped.
+- If more than half the boards fail, or open roles fall by more than 40% in a day, the run stops, writes nothing
+  and exits non-zero. Yesterday's site stays up and GitHub emails the failure. `--force` overrides.
+- The first read of a newly added board, and the first run after the classifier changes, never count as "new".
+- Whether a program is open is worked out from its dates on the day of the build, and again in the browser.
+  Jane Street's page marks every card "accepting applications" in its markup, so only the deadlines are trusted.
+
+## Run it yourself
+
+```sh
+python3 -m unittest                       # the tests; no network needed
+python3 -m tracker update                 # read every board, update data/, write dist/
+python3 -m tracker build                  # rewrite dist/ from data/ without the network
+python3 -m http.server -d dist            # then open http://localhost:8000
+python3 -m tracker probe                  # read every board and report; writes nothing
+```
+
+## Add something
+
+**A company.** Find its job board (the careers page usually links to `job-boards.greenhouse.io/<slug>`,
+`jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>` and so on), then try it:
+
+```sh
+python3 -m tracker check greenhouse neuralink neuro robotics
+```
+
+That prints what would be kept, and a line to paste into `data/companies.json`:
+
+```json
+{"name": "Neuralink", "ats": "greenhouse", "slug": "neuralink", "sectors": ["neuro", "robotics"]}
+```
+
+`sectors` lists what the company does, the main one first; the allowed names are in `tracker/classify.py`
+(`SECTORS`). They also steer the classifier: a "Test Engineer" is software at a software company and general
+engineering at a rocket company.
+
+**An employer with no readable board** goes in `data/direct.json` with a link to its careers page.
+
+**A program** goes in `data/programs.json`, one object per line:
+
+```json
+{"id": "example-lab-summer", "name": "Summer Research Program", "org": "Example Lab", "track": "research",
+ "type": "Summer research program", "fields": ["ai"], "years": ["sophomore", "junior"],
+ "summary": "Ten weeks in a research group.", "location": "Boston, MA", "url": "https://example.org/summer",
+ "apply_url": "https://example.org/apply", "opens": "2026-11-01", "deadline": "2027-02-01",
+ "dates_status": "announced", "verified_at": "2026-12-12"}
+```
+
+`track` is `insight`, `startup` or `research`. `dates_status` is `announced`, `not_yet_announced`,
+`closed_for_cycle` or `rolling`. Set `verified_at` to the day you checked the organiser's page; the site shows it.
+`tests/test_data.py` checks every entry, so a typo fails the build instead of reaching the site.
+
+Pushing a change to any of these files rebuilds and redeploys the site.
+
+## Limits
+
+- **Not every employer can be read.** Companies on Workday, iCIMS or their own systems (Google, Meta, Apple,
+  Tesla, NVIDIA, Citadel, Two Sigma, Blue Origin, Boston Dynamics and others) do not offer a feed that may be read
+  automatically. They are listed under Companies as links to check by hand, not tracked.
+- **Labels come from titles.** A posting titled only "Engineer" at a company with no intern wording anywhere in
+  its feed will be missed, and an unusual title can land in the wrong field.
+- **Program dates are a snapshot.** Each program shows the day it was last checked against the organiser's page.
+  Confirm there before relying on a deadline. Entries need a fresh check each cycle.
+- **Daily, not instant.** A role posted at noon appears the next morning.
+
+## How this differs from internship-alerts
+
+This started from reading [EthanChen5291/internship-alerts](https://github.com/EthanChen5291/internship-alerts),
+which polls about 5,700 boards every 30 minutes for US software internships and sends alerts. This project makes a
+different trade: a hand-picked list, a wider range of opportunity, one run a day.
+
+| | internship-alerts (Dec 2026) | this project |
+|---|---|---|
+| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 438, each checked to work |
+| Runs | 48 a day, 2 to 9 minutes each | 1 a day, under half a minute of reading |
+| Commits | two per run, rewriting a 3 MB JSON store, a 140 KB README and a 2 MB page | one a day of line-per-role files; the site itself is not committed |
+| Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one 165 KB data file (gzipped) |
+| Dependencies | httpx and others, installed each run | Python standard library |
+| Scope | US tech internships for one summer | internships, co-ops, new grad, fellowships and programs across software, AI, hardware, mechanical, robotics, science and quant, in any region |
+| Programs | three | about 195, with deadlines |
+| Alerts | Discord, Telegram, email | none |
+
+## Acknowledgements
+
+The design owes its starting point to internship-alerts, and some board identifiers in `data/companies.json` were
+looked up in its registry (MIT licence; see `NOTICE`). The typeface is League Spartan, under the SIL Open Font
+License (`site/fonts/OFL.txt`).

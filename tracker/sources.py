@@ -212,6 +212,97 @@ def smartrecruiters(board):
     return out, complete
 
 
+# ----------------------------------------------- Rippling, Workable, Gem, Pinpoint
+
+def rippling(board):
+    """Rippling's public board API. It publishes no posting date."""
+    slug = board["slug"]
+    data = http.get_json("https://api.rippling.com/platform/api/ats/v1/board/%s/jobs" % slug)
+    if not isinstance(data, list):
+        raise http.FetchError("unexpected response shape")
+    out = []
+    for p in data:
+        out.append({
+            "id": "rippling:%s:%s" % (slug, p.get("uuid")),
+            "title": (p.get("name") or "").strip(),
+            "location": ((p.get("workLocation") or {}).get("label") or "").strip(),
+            "url": p.get("url") or "",
+            "posted": None,
+            "hint": "",
+            "dept": ((p.get("department") or {}).get("label") or "").strip(),
+        })
+    return out, True
+
+
+def workable(board):
+    """Workable's public widget API."""
+    slug = board["slug"]
+    data = http.get_json("https://apply.workable.com/api/v1/widget/accounts/%s?details=true" % slug)
+    out = []
+    for p in _rows(data, "jobs"):
+        place = _join([p.get("city"), p.get("state"), p.get("country")], ", ")
+        if p.get("telecommuting") and "remote" not in place.lower():
+            place = (place + " (Remote)").strip()
+        out.append({
+            "id": "workable:%s:%s" % (slug, p.get("shortcode")),
+            "title": (p.get("title") or "").strip(),
+            "location": place,
+            "url": p.get("url") or p.get("shortlink") or "",
+            "posted": _day(p.get("published_on") or p.get("created_at")),
+            "hint": p.get("employment_type") or "",
+            "dept": p.get("department") or "",
+            "desc": _clean(p.get("description")),
+        })
+    return out, True
+
+
+def gem(board):
+    """Gem's public job-board API."""
+    slug = board["slug"]
+    data = http.get_json("https://api.gem.com/job_board/v0/%s/job_posts/" % slug)
+    if not isinstance(data, list):
+        raise http.FetchError("unexpected response shape")
+    out = []
+    for p in data:
+        loc = p.get("location")
+        depts = [d.get("name") for d in p.get("departments") or [] if isinstance(d, dict)]
+        out.append({
+            "id": "gem:%s:%s" % (slug, p.get("id")),
+            "title": (p.get("title") or "").strip(),
+            "location": (loc.get("name") if isinstance(loc, dict) else "") or "",
+            "url": p.get("absolute_url") or "",
+            "posted": _day(p.get("first_published_at")),
+            "hint": (p.get("employment_type") or "").replace("_", " "),
+            "dept": _join(depts, " / "),
+            "desc": p.get("content_plain") or _clean(p.get("content")),
+        })
+    return out, True
+
+
+def pinpoint(board):
+    """Pinpoint's public postings feed."""
+    slug = board["slug"]
+    data = http.get_json("https://%s.pinpointhq.com/postings.json" % slug)
+    out = []
+    for p in _rows(data, "data"):
+        loc = p.get("location") if isinstance(p.get("location"), dict) else {}
+        job = p.get("job") if isinstance(p.get("job"), dict) else {}
+        dept = job.get("department") if isinstance(job.get("department"), dict) else {}
+        out.append({
+            "id": "pinpoint:%s:%s" % (slug, p.get("id")),
+            "title": (p.get("title") or "").strip(),
+            "location": _join([loc.get("name") or loc.get("city"), loc.get("province")], ", "),
+            "url": p.get("url") or "",
+            "posted": None,
+            "hint": p.get("employment_type_text") or "",
+            "dept": dept.get("name") or "",
+            "pay": p.get("compensation") if p.get("compensation_visible") else None,
+            "desc": _clean(" ".join(str(p.get(k) or "") for k in
+                                    ("description", "key_responsibilities", "skills_knowledge_expertise"))),
+        })
+    return out, True
+
+
 # -------------------------------------------------------------- Jane Street
 
 _JS_CITY = {
@@ -349,6 +440,10 @@ READERS = {
     "lever": lever,
     "ashby": ashby,
     "smartrecruiters": smartrecruiters,
+    "rippling": rippling,
+    "workable": workable,
+    "gem": gem,
+    "pinpoint": pinpoint,
     "janestreet": janestreet,
     "amazon": amazon,
     "eightfold": eightfold,
