@@ -1,5 +1,16 @@
 {
- "failing": {},
+ "failing": {
+  "eightfold:microsoft": {
+   "error": "FetchError: HTTP 429",
+   "runs": 1,
+   "since": "2026-12-13"
+  },
+  "eightfold:netflix": {
+   "error": "FetchError: HTTP 429",
+   "runs": 1,
+   "since": "2026-12-13"
+  }
+ },
  "known": [
   "amazon:amazon",
   "ashby:1password",
