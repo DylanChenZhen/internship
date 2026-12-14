@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-14T02:25:09Z",
+ "checked": "2026-12-14T02:28:05Z",
  "failing": {},
  "known": [
   "amazon:amazon",
@@ -103,6 +103,7 @@
   "ashby:fireworks",
   "ashby:first-resonance",
   "ashby:formenergy",
+  "ashby:fuse",
   "ashby:gecko-robotics",
   "ashby:generalintuition-medal",
   "ashby:generalist",
@@ -369,6 +370,7 @@
   "greenhouse:ceribell",
   "greenhouse:chanzuckerberginitiative",
   "greenhouse:chaosindustries",
+  "greenhouse:chargepoint",
   "greenhouse:chicagotrading",
   "greenhouse:chicagotradingcampus",
   "greenhouse:cloudflare",
@@ -523,6 +525,7 @@
   "greenhouse:parallel",
   "greenhouse:pathrobotics",
   "greenhouse:pdtpartners",
+  "greenhouse:peakenergy",
   "greenhouse:phagenesisltd",
   "greenhouse:pinterest",
   "greenhouse:piramidalinc",
@@ -649,6 +652,7 @@
   "lever:SimbeRobotics",
   "lever:alice-bob",
   "lever:ambirobotics",
+  "lever:ammobia",
   "lever:ansatzcapital",
   "lever:anybotics",
   "lever:apolloresearch",
@@ -774,7 +778,7 @@
  ],
  "partial": {
   "amazon:amazon": "",
-  "eightfold:microsoft": "",
+  "eightfold:microsoft": "intern at offset 10: HTTP 429",
   "eightfold:netflix": ""
  },
  "rules": "ad75041ac952"
