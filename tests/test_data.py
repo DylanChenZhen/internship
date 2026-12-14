@@ -134,6 +134,9 @@ class Site(unittest.TestCase):
     def test_every_category_has_a_label(self):
         script = self.read("app.js")
         for name in classify.FIELDS + classify.SECTORS + classify.KINDS:
+            if name in build.LEFT_OUT:          # classified, but never shown
+                self.assertNotRegex(script, r'[\s{"]%s"?: "' % re.escape(name), name)
+                continue
             self.assertRegex(script, r'[\s{"]%s"?: "' % re.escape(name), name)
         for name in programs.YEARS[:-1] + programs.STATUSES:
             self.assertRegex(script, r'[\s{"]%s"?: "' % re.escape(name), name)

@@ -10,7 +10,7 @@ page that rebuilds itself every morning.
 
 | Section | What it holds | Where it comes from |
 |---|---|---|
-| Jobs | About 950 internships, co-ops, new-grad roles and company fellowships posted in the last 30 days or open all year, from the 635 companies read (about 200 of them have one listed) | Read every day from each employer's own job board |
+| Jobs | About 490 internships, co-ops, new-grad roles and company fellowships posted in the last 14 days, and about 150 more open all year under a filter of their own, from the 635 companies read (about 200 of them have one listed) | Read every day from each employer's own job board |
 | Discovery programs | Short programs firms run to meet students early: Jane Street FTTP and INSIGHT, Optiver FutureFocus, SIG Discovery and others | Jane Street's are read daily from its site; the rest are checked by hand |
 | Startup programs | Fellowships, grants, accelerators, student venture funds | Checked by hand |
 | Research | Summer research programs, lab internships, research fellowships (AI and CS labs, neuroscience, national labs, NASA, CERN) | Checked by hand |
@@ -24,7 +24,7 @@ companies in the US for Summer 2027" is four clicks:
 
 - **Type**: internship (co-ops, working students and thesis projects included), new grad, fellowship, program.
 - **Field**, what the work is: AI & ML, software, quant & trading, hardware & embedded, robotics & controls,
-  mechanical & aerospace, science & neuro, data, product & design, general. A role can carry up to three:
+  mechanical & aerospace, science & neuro, data, general. A role can carry up to three:
   "Software Engineer Intern, Machine Learning" is both AI and software.
 - **Industry**, what the company does: AI, neurotech, biotech & health, robotics, autonomy & vehicles,
   space & aviation, defense, chips & hardware, energy & climate, trading firms & funds, big tech, software.
@@ -33,12 +33,16 @@ companies in the US for Summer 2027" is four clicks:
   only the roles that name the term.
 - **Where**: United States, Canada, Europe, Asia-Pacific, elsewhere, remote.
 - **Degree**: whether the title asks for a PhD, a master's or an MBA.
+- **Listed**: posted in the last week, or open all year. Roles kept past two weeks only because they take
+  people all year are listed only when "Open all year" is picked, so they don't bury the new ones.
 
 Sales, marketing, recruiting and similar roles are left out, as are senior
-roles, technician and trade jobs, and "general application" forms.
+roles, technician and trade jobs, and "general application" forms. Product and
+design roles are classified but not shown: one that is only product or design
+is left off the site, and one that is also, say, software keeps its other labels.
 
 Competitive roles fill fast, so an internship or new-grad posting leaves the
-site 30 days after its posting date, unless it is open all year: it says so
+site 14 days after its posting date, unless it is open all year: it says so
 ("year-round", a general application, three or more seasons), or it has been
 up for more than a year without naming a term that has already come round,
 as with Palantir's standing internship postings. Fellowships and programs run
@@ -66,7 +70,7 @@ data/companies.json ──► read 647 boards ──► keep student roles ─�
 3. **Merge.** `tracker/build.py` folds today's postings into `data/roles.json`, which remembers the day each role
    was first seen. `data/history.csv` keeps one line a day: roles open, added, removed, boards failing.
 4. **Publish.** The page in `site/` is copied to `dist/` next to one `data.json`, leaving out postings up more
-   than 30 days that are not open all year (see above). The browser filters it locally;
+   than 14 days that are not open all year, and product and design roles (see above). The browser filters it locally;
    there is no server and no framework. `.github/workflows/update.yml` runs all of this, commits the changed
    data files and deploys `dist/` to GitHub Pages.
 5. **Start.** The workflow is started from outside every morning at 6:07 New York time, through its manual

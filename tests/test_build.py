@@ -220,6 +220,22 @@ class SiteRows(unittest.TestCase):
         self.assertEqual([r["t"] for r in rows], ["Reopened Intern", "Fresh Intern", "Old Intern", "Undated Intern"])
         self.assertNotIn("p", rows[3])
 
+    def test_a_row_kept_only_because_it_is_open_all_year_is_marked(self):
+        rows = build.site_roles([
+            self.role(1, "Software Engineering Co-op (Year-Round)", "Boston, MA", posted="2026-09-01"),
+            self.role(2, "Hardware Co-op (Year-Round)", "Boston, MA", posted="2026-09-01"),
+            self.role(3, "Hardware Co-op (Year-Round)", "Austin, TX", posted="2026-12-10"),   # a new copy
+            self.role(4, "Firmware Intern", "Austin, TX", posted="2026-12-10"),
+        ], DAY)
+        marked = {r["t"]: r.get("a") for r in rows}
+        self.assertEqual(marked, {"Software Engineering Co-op (Year-Round)": 1, "Hardware Co-op (Year-Round)": None,
+                                  "Firmware Intern": None})
+
+    def test_product_and_design_is_left_out(self):
+        rows = build.site_roles([self.role(1, "Product Engineer Intern", "NYC", fields=["product", "software"])])
+        self.assertEqual(rows[0]["f"], ["software"])
+        self.assertEqual(build.shown_fields({"fields": ["product"]}), [])
+
     def test_optional_facts_travel(self):
         rows = build.site_roles([self.role(1, "PhD Intern", "Remote", degree=["phd"], remote=True, coop=True,
                                            pay="$50/hr", years=["junior"])])
@@ -228,7 +244,8 @@ class SiteRows(unittest.TestCase):
 
 
 class Age(unittest.TestCase):
-    """Competitive postings leave the site a month after they went up, unless they are open all year."""
+    """Competitive postings leave the site two weeks after they went up, unless they are open all year,
+    and those are kept under a filter of their own."""
 
     def role(self, title, days_old, terms=(), kind="intern"):
         posted = later(-days_old) if days_old is not None else None
@@ -237,10 +254,10 @@ class Age(unittest.TestCase):
     def shown(self, *args, **kw):
         return build.on_site(self.role(*args, **kw), DAY)
 
-    def test_a_posting_leaves_the_site_after_thirty_days(self):
+    def test_a_posting_leaves_the_site_after_fourteen_days(self):
         title = "Software Engineer Intern (Summer 2027), Early Career"         # Affirm, posted 2 October
-        self.assertTrue(self.shown(title, 30, ["Summer 2027"]))
-        self.assertFalse(self.shown(title, 31, ["Summer 2027"]))
+        self.assertIs(self.shown(title, 14, ["Summer 2027"]), True)
+        self.assertFalse(self.shown(title, 15, ["Summer 2027"]))
         self.assertFalse(self.shown("Software Engineer, Internship - Query Engines", 55))      # Palantir, this cycle
         self.assertFalse(self.shown("Software Engineer - New Grad", 90, kind="newgrad"))
 
@@ -259,6 +276,9 @@ class Age(unittest.TestCase):
         self.assertTrue(self.shown("Manufacturing Engineering Intern - Spring/Summer/Fall 2027", 103,
                                    ["Spring 2027", "Summer 2027", "Fall 2027"]))
         self.assertTrue(self.shown("Software Engineering Co-op (Year-Round)", 90))
+        # Past two weeks these go under the "Open all year" filter; a new one is listed like any other.
+        self.assertEqual(self.shown("Software Engineering Co-op (Year-Round)", 90), "all-year")
+        self.assertIs(self.shown("Software Engineering Co-op (Year-Round)", 3), True)
         self.assertFalse(self.shown("Year at Palantir - Software Engineer, Internship", 268))   # a program, not a season
         self.assertFalse(self.shown("Engineering Intern - Spring/Summer 2027", 90, ["Spring 2027", "Summer 2027"]))
 

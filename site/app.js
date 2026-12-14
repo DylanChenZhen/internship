@@ -8,7 +8,7 @@
   var FIELD = {
     ai: "AI & ML", software: "Software", quant: "Quant & trading", hardware: "Hardware & embedded",
     robotics: "Robotics & controls", mech: "Mechanical & aerospace", science: "Science & neuro",
-    data: "Data", product: "Product & design", general: "General"
+    data: "Data", general: "General"
   };
   var SECTOR = {
     ai: "AI", neuro: "Neurotech", bio: "Biotech & health", robotics: "Robotics",
@@ -137,8 +137,13 @@
         if (!g.length || g.indexOf("undergrad") >= 0) v.push("open");
         return v;
       } },
-    { key: "seen", name: "Listed", opts: [["week", "In the last week"]], get: function (r) { return recent(r, 7) ? ["week"] : []; } }
+    { key: "seen", name: "Listed", opts: [["week", "In the last week"], ["allyear", "Open all year"]],
+      get: function (r) { return r.a ? ["allyear"] : recent(r, 7) ? ["week"] : []; } }
   ];
+  /* Roles up more than two weeks that stay only because they take people all year would bury the
+     new ones, so they are listed only when "Open all year" is picked. */
+  function setAside(row, sel) { return !!row.a && (sel.seen || []).indexOf("allyear") < 0; }
+  function listed() { return D.roles.filter(function (r) { return !r.a; }); }
   var ALL_YEARS = ["first-year", "sophomore", "junior", "senior", "grad"];
   var PROG_FACETS = [
     { key: "status", name: "Status", opts: [["open", "Open now"], ["upcoming", "Opening soon"], ["rolling", "All year"], ["tba", "Not announced"], ["unconfirmed", "Not confirmed"], ["closed", "Closed"]],
@@ -185,7 +190,7 @@
     facets.forEach(function (f) {
       var counts = {};
       searched.forEach(function (r) {
-        if (!passes(r, facets, sel, f.key)) return;
+        if (!passes(r, facets, sel, f.key) || (f.key !== "seen" && setAside(r, sel))) return;
         values(r, f).forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
       });
       var chosen = sel[f.key] || [];
@@ -246,6 +251,7 @@
     (r.g || []).forEach(function (g) { tags.push(g === "phd" ? "PhD" : g === "masters" ? "Master's" : g === "mba" ? "MBA" : "Undergraduate"); });
     (r.y || []).forEach(function (y) { tags.push(YEAR[y] || y); });
     if (r.o) tags.push("Co-op");
+    if (r.a) tags.push("Open all year");
     if (r.$) tags.push(r.$);
     var loc = el("span", { class: "row-loc" }, first[0] || (r.w ? "Remote" : ""));
     var li = el("li", { class: "row" + (recent(r, 3) ? " is-new" : "") },
@@ -273,13 +279,14 @@
 
   function drawJobs() {
     var w = words(), sel = selFor("jobs");
-    var rows = D.roles.filter(function (r) { return found(r, w) && passes(r, JOB_FACETS, sel); });
+    var rows = D.roles.filter(function (r) { return found(r, w) && passes(r, JOB_FACETS, sel) && !setAside(r, sel); });
     if (state.sort === "company") {
       rows.sort(function (a, b) { return a.c.toLowerCase() < b.c.toLowerCase() ? -1 : a.c.toLowerCase() > b.c.toLowerCase() ? 1 : a.t < b.t ? -1 : 1; });
     }
     var list = $("list");
     list.textContent = "";
-    $("count").textContent = rows.length === D.roles.length ? num(rows.length) + " roles" : num(rows.length) + " of " + num(D.roles.length) + " roles";
+    var total = D.roles.filter(function (r) { return !setAside(r, sel); }).length;
+    $("count").textContent = rows.length === total ? num(rows.length) + " roles" : num(rows.length) + " of " + num(total) + " roles";
     if (!rows.length) {
       list.appendChild(el("p", { class: "empty", text: "Nothing matches those filters today. Remove one, or clear them all to see every role." }));
       $("more").hidden = true;
@@ -476,7 +483,7 @@
     });
     if (!soon.length) ol.appendChild(el("li", null, el("span"), el("span", { text: "No dated deadlines in the list right now." })));
 
-    $("n-jobs").textContent = num(D.roles.length);
+    $("n-jobs").textContent = num(listed().length);
     TRACKS.forEach(function (t) { $("n-" + t).textContent = num(D.programs.filter(function (p) { return p.track === t; }).length); });
     $("n-companies").textContent = num(Object.keys(D.companies).length + (D.direct || []).length);
     var stamp = new Date(D.checked || D.generated), coverage = s.coverage || {};

@@ -37,7 +37,8 @@ WORKERS = 16
 FAIL_DAYS = 7        # days an unreadable board's last known roles are carried
 PARTIAL_DAYS = 4     # days a role may go unseen on a board that cannot be listed in full
 COLLAPSE = 0.6       # refuse to publish when open roles fall below this share of the last run
-MAX_AGE = 30         # days an internship or new-grad posting stays on the site, unless it is open all year
+MAX_AGE = 14         # days an internship or new-grad posting stays in the main list, unless it is open all year
+LEFT_OUT = {"product"}   # fields the site does not show: a role with only these is left off, the rest lose the label
 KEPT_OPEN = 365      # a posting up longer than this is a requisition its employer keeps open, or reuses
 REGION_ORDER = ("us", "canada", "europe", "asia", "other")
 
@@ -249,11 +250,17 @@ def merge(results, previous, state, today, rules=None):
 # ------------------------------------------------------------------- site
 
 def on_site(role, today):
-    """Whether the site shows a role today. Competitive roles fill fast, so an internship or new-grad
+    """Whether the site shows a role today: False, True, or "all-year" for a posting kept past MAX_AGE
+    only because it is open all year, which the site lists under a filter of its own."""
+    return _site_state(role, today)
+
+
+def _site_state(role, today):
+    """Competitive roles fill fast, so an internship or new-grad
     posting leaves the site MAX_AGE days after its posting date, unless it is open all year: it says
     so, or it has been up for more than a year without naming a term that has come round. Palantir's
     "Software Engineer, Internship", posted in 2021, stays; Affirm's "Software Engineer Intern (Summer
-    2027)", posted on 2 October 2026, goes in November. Fellowships and programs run to deadlines of
+    2027)", posted on 2 October 2026, goes in mid-October. Fellowships and programs run to deadlines of
     their own, and a posting with no date cannot be aged, so those stay. Nothing is dropped from
     roles.json: the tracker keeps following every open posting."""
     if role.get("kind") not in ("intern", "newgrad") or not role.get("posted"):
@@ -263,17 +270,25 @@ def on_site(role, today):
     except ValueError:
         return True
     terms = role.get("terms") or []
-    if age <= MAX_AGE or classify.year_round(role.get("title"), terms):
+    if age <= MAX_AGE:
         return True
+    if classify.year_round(role.get("title"), terms):
+        return "all-year"
     if age > KEPT_OPEN:
         # A requisition reused for "2027" counts until 2027 arrives; one for a year now under way is done.
         years = [int(t.split()[-1]) for t in terms if t.split()[-1].isdigit()]
-        return not years or max(years) > int(today[:4])
+        return "all-year" if not years or max(years) > int(today[:4]) else False
     return False
 
 
-def site_roles(roles):
-    """One row per company and title; a role open in four cities is one row with four links."""
+def shown_fields(role):
+    """The fields the site shows for a role; empty when every one of them is left out."""
+    return [f for f in role.get("fields") or [] if f not in LEFT_OUT]
+
+
+def site_roles(roles, today=None):
+    """One row per company and title; a role open in four cities is one row with four links. A row
+    is marked "a" when every posting in it is up past MAX_AGE and kept only because it is open all year."""
     grouped = {}
     for role in roles:
         key = (role["company"], role["title"].lower(), role["kind"])
@@ -284,7 +299,9 @@ def site_roles(roles):
                 "m": [], "r": [], "l": [], "p": None, "n": None,
             }
         row["l"].append([role["location"], role["url"]])
-        for field in role["fields"]:
+        if today:
+            row["_fresh"] = row.get("_fresh") or on_site(role, today) is True
+        for field in shown_fields(role):
             if field not in row["f"]:
                 row["f"].append(field)
         for term in role.get("terms") or []:
@@ -310,6 +327,8 @@ def site_roles(roles):
     rows = list(grouped.values())
     for row in rows:
         row["l"].sort()
+        if today and not row.pop("_fresh", False):
+            row["a"] = 1
         for key in ("p", "n"):
             if row[key] is None:
                 del row[key]
@@ -327,8 +346,9 @@ def write_site(roles, boards, state, today, dist, stamp=None):
     listing = list(read_json("programs.json", []))
     live = read_json("live.json", {})
     listing += [dict(entry, verified_at=live.get("checked")) for entry in live.get("janestreet") or []]
-    shown = [role for role in roles if on_site(role, today)]
-    rows = site_roles(shown)
+    current = [role for role in roles if on_site(role, today)]
+    shown = [role for role in current if shown_fields(role) or not role.get("fields")]
+    rows = site_roles(shown, today)
     open_at = Counter(row["c"] for row in rows)
     companies = {}
     known = set(state.get("known") or [])
@@ -357,7 +377,9 @@ def write_site(roles, boards, state, today, dist, stamp=None):
         "checked": state.get("checked"),
         "today": today,
         "stats": {
-            "roles": len(rows), "postings": len(shown), "aged": len(roles) - len(shown), "companies": len(companies),
+            "roles": len(rows), "postings": len(shown), "aged": len(roles) - len(current),
+            "left_out": len(current) - len(shown), "all_year": sum(1 for row in rows if row.get("a")),
+            "companies": len(companies),
             "hiring": sum(1 for c in companies.values() if c["n"]), "boards": len(boards),
             "failing": coverage["failed"] + coverage["empty"], "coverage": coverage,
         },
@@ -423,7 +445,9 @@ def summary(today, roles, data, report, note, seconds):
             report["added"], report["removed"]),
         "",
         "%d more postings are open but not shown: internships and new-grad roles up more than %d days that "
-        "are not open all year (%d open postings in all)." % (data["stats"]["aged"], MAX_AGE, len(roles)),
+        "are not open all year (%d open postings in all). %d product and design postings are left out, and "
+        "%d rows open all year are listed under their own filter." % (
+            data["stats"]["aged"], MAX_AGE, len(roles), data["stats"]["left_out"], data["stats"]["all_year"]),
         "",
         "%d of %d boards reached (%d partial) in %.0f s · %d requests · %.1f MB · %d postings examined · %d programs listed" % (
             report["boards"] - report["unread"], report["boards"], report["partial"],
