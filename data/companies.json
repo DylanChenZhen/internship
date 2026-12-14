@@ -237,6 +237,14 @@
   ]
  },
  {
+  "name": "Ammobia",
+  "ats": "lever",
+  "slug": "ammobia",
+  "sectors": [
+   "energy"
+  ]
+ },
+ {
   "name": "Amplify",
   "ats": "ashby",
   "slug": "amplify",
@@ -1127,6 +1135,14 @@
   "slug": "character",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "ChargePoint",
+  "ats": "greenhouse",
+  "slug": "chargepoint",
+  "sectors": [
+   "energy"
   ]
  },
  {
@@ -2176,6 +2192,14 @@
   "sectors": [
    "software",
    "ai"
+  ]
+ },
+ {
+  "name": "Fuse",
+  "ats": "ashby",
+  "slug": "fuse",
+  "sectors": [
+   "energy"
   ]
  },
  {
@@ -4119,6 +4143,14 @@
   "slug": "pdtpartners",
   "sectors": [
    "quant"
+  ]
+ },
+ {
+  "name": "Peak Energy",
+  "ats": "greenhouse",
+  "slug": "peakenergy",
+  "sectors": [
+   "energy"
   ]
  },
  {
