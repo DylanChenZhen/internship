@@ -1,6 +1,7 @@
 [
 {"name": "Abbott", "url": "https://www.abbott.com/en-us/careers/students", "sector": "bio"},
 {"name": "Adobe", "url": "https://www.adobe.com/careers.html", "sector": "bigtech"},
+{"name": "Allen Institute", "url": "https://alleninstitute.org/careers/jobs", "sector": "neuro"},
 {"name": "Alto Neuroscience", "url": "https://altoneuroscience.com/careers/", "sector": "neuro"},
 {"name": "AMD", "url": "https://careers.amd.com/careers-home/", "sector": "chips"},
 {"name": "Ampa Health", "url": "https://www.ampahealth.com/careers", "sector": "neuro"},
