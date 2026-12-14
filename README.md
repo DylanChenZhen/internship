@@ -176,7 +176,7 @@ different trade: a hand-picked list, a wider range of opportunity, one run a day
 | Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one data file of about 140 KB (gzipped) |
 | Dependencies | httpx and others, installed each run | Python standard library |
 | Scope | US tech internships for one summer | internships, co-ops, new grad, fellowships and programs across software, AI, hardware, mechanical, robotics, science and quant, in any region |
-| Programs | three | about 550, with deadlines |
+| Programs | three | about 600, with deadlines |
 | Alerts | Discord, Telegram, email | none |
 
 ## Acknowledgements
