@@ -1,6 +1,7 @@
 [
 {"name": "Abbott", "url": "https://www.abbott.com/en-us/careers/students", "sector": "bio"},
 {"name": "Adobe", "url": "https://www.adobe.com/careers.html", "sector": "bigtech"},
+{"name": "Aemon", "url": "https://www.ycombinator.com/companies/aemon/jobs/1eLVh1X-member-of-technical-staff-intern-2027", "sector": "ai"},
 {"name": "Allen Institute", "url": "https://alleninstitute.org/careers/jobs", "sector": "neuro"},
 {"name": "Alto Neuroscience", "url": "https://altoneuroscience.com/careers/", "sector": "neuro"},
 {"name": "AMD", "url": "https://careers.amd.com/careers-home/", "sector": "chips"},
@@ -97,6 +98,7 @@
 {"name": "PEAK6", "url": "https://peak6.com/careers/", "sector": "quant"},
 {"name": "Phantom Neuro", "url": "https://www.phantomneuro.com/careers", "sector": "neuro"},
 {"name": "Precision Neuroscience", "url": "https://precisionneuro.io/careers", "sector": "neuro"},
+{"name": "Preload", "url": "https://www.ycombinator.com/companies/preload/jobs/VVPxmeH-summer-2027-intern-any-team", "sector": "ai"},
 {"name": "Qualcomm", "url": "https://www.qualcomm.com/company/careers", "sector": "chips"},
 {"name": "Quantlab", "url": "https://www.quantlab.com/careers", "sector": "quant"},
 {"name": "Renaissance Technologies", "url": "https://www.rentec.com/Careers.action", "sector": "quant"},

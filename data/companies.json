@@ -66,6 +66,23 @@
   ]
  },
  {
+  "name": "Abundant",
+  "ats": "ashby",
+  "slug": "abundant",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Achira",
+  "ats": "ashby",
+  "slug": "achira",
+  "sectors": [
+   "ai",
+   "bio"
+  ]
+ },
+ {
   "name": "Addepar",
   "ats": "greenhouse",
   "slug": "addepar1",
@@ -201,6 +218,15 @@
   "slug": "ami",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Andrenam",
+  "ats": "gem",
+  "slug": "andrenam",
+  "sectors": [
+   "defense",
+   "autonomy"
   ]
  },
  {
@@ -376,6 +402,15 @@
   ]
  },
  {
+  "name": "Armadin",
+  "ats": "ashby",
+  "slug": "armadin",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Asana",
   "ats": "greenhouse",
   "slug": "asana",
@@ -521,6 +556,15 @@
   "slug": "avalanchefusion",
   "sectors": [
    "energy"
+  ]
+ },
+ {
+  "name": "Axelera AI",
+  "ats": "ashby",
+  "slug": "axelera",
+  "sectors": [
+   "chips",
+   "ai"
   ]
  },
  {
@@ -890,6 +934,15 @@
   ]
  },
  {
+  "name": "Category Labs",
+  "ats": "ashby",
+  "slug": "category-labs",
+  "sectors": [
+   "quant",
+   "software"
+  ]
+ },
+ {
   "name": "Cerebras",
   "ats": "ashby",
   "slug": "cerebras",
@@ -922,6 +975,15 @@
   "sectors": [
    "ai",
    "bio"
+  ]
+ },
+ {
+  "name": "Chalk",
+  "ats": "ashby",
+  "slug": "chalk",
+  "sectors": [
+   "ai",
+   "software"
   ]
  },
  {
@@ -1207,6 +1269,15 @@
   ]
  },
  {
+  "name": "Cyvl",
+  "ats": "ashby",
+  "slug": "cyvl",
+  "sectors": [
+   "ai",
+   "robotics"
+  ]
+ },
+ {
   "name": "d-Matrix",
   "ats": "ashby",
   "slug": "d-matrix",
@@ -1457,6 +1528,14 @@
   "name": "ElevenLabs",
   "ats": "ashby",
   "slug": "elevenlabs",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Elicit",
+  "ats": "ashby",
+  "slug": "elicit",
   "sectors": [
    "ai"
   ]
@@ -2899,6 +2978,15 @@
   ]
  },
  {
+  "name": "Metamorphic",
+  "ats": "ashby",
+  "slug": "metamorphic",
+  "sectors": [
+   "ai",
+   "neuro"
+  ]
+ },
+ {
   "name": "METR",
   "ats": "lever",
   "slug": "metr",
@@ -3164,6 +3252,16 @@
   ]
  },
  {
+  "name": "Nominal",
+  "ats": "gem",
+  "slug": "nominal",
+  "sectors": [
+   "software",
+   "defense",
+   "space"
+  ]
+ },
+ {
   "name": "Normal Computing",
   "ats": "ashby",
   "slug": "normalcomputing",
@@ -3329,6 +3427,15 @@
   "sectors": [
    "defense",
    "autonomy"
+  ]
+ },
+ {
+  "name": "Oxa",
+  "ats": "ashby",
+  "slug": "oxa",
+  "sectors": [
+   "autonomy",
+   "robotics"
   ]
  },
  {
@@ -3638,6 +3745,15 @@
   ]
  },
  {
+  "name": "Pylon",
+  "ats": "ashby",
+  "slug": "pylon-labs",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Q-CTRL",
   "ats": "lever",
   "slug": "q-ctrl",
@@ -3906,6 +4022,14 @@
   "slug": "rippling",
   "sectors": [
    "software"
+  ]
+ },
+ {
+  "name": "Riverlane",
+  "ats": "greenhouse",
+  "slug": "riverlane",
+  "sectors": [
+   "chips"
   ]
  },
  {
@@ -4395,6 +4519,14 @@
   "slug": "speak",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Spinor Energy",
+  "ats": "ashby",
+  "slug": "spinorenergy",
+  "sectors": [
+   "energy"
   ]
  },
  {
@@ -5330,6 +5462,15 @@
   "ats": "rippling",
   "slug": "zap-energy-careers",
   "sectors": [
+   "energy"
+  ]
+ },
+ {
+  "name": "Zenithon AI",
+  "ats": "ashby",
+  "slug": "zenithon",
+  "sectors": [
+   "ai",
    "energy"
   ]
  },
