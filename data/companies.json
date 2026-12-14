@@ -1105,6 +1105,15 @@
   ]
  },
  {
+  "name": "Chan Zuckerberg Initiative",
+  "ats": "greenhouse",
+  "slug": "chanzuckerberginitiative",
+  "sectors": [
+   "bio",
+   "ai"
+  ]
+ },
+ {
   "name": "Chaos Industries",
   "ats": "greenhouse",
   "slug": "chaosindustries",
@@ -3652,6 +3661,14 @@
   ]
  },
  {
+  "name": "N1",
+  "ats": "ashby",
+  "slug": "n1",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Nabla Bio",
   "ats": "gem",
   "slug": "nabla-bio",
@@ -4080,6 +4097,15 @@
   ]
  },
  {
+  "name": "Parspec",
+  "ats": "ashby",
+  "slug": "parspec",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Path Robotics",
   "ats": "greenhouse",
   "slug": "pathrobotics",
@@ -4266,6 +4292,14 @@
   "slug": "pluralis-research",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Podium Automation",
+  "ats": "ashby",
+  "slug": "podium-automation",
+  "sectors": [
+   "robotics"
   ]
  },
  {
@@ -5208,6 +5242,15 @@
   ]
  },
  {
+  "name": "SoloPulse",
+  "ats": "lever",
+  "slug": "solopulseco",
+  "sectors": [
+   "defense",
+   "autonomy"
+  ]
+ },
+ {
   "name": "Sorting Robotics",
   "ats": "workable",
   "slug": "sorting-robotics",
@@ -5309,6 +5352,15 @@
   "slug": "stackav",
   "sectors": [
    "autonomy"
+  ]
+ },
+ {
+  "name": "Stand Insurance",
+  "ats": "ashby",
+  "slug": "standinsurance",
+  "sectors": [
+   "ai",
+   "software"
   ]
  },
  {
@@ -5542,6 +5594,15 @@
   ]
  },
  {
+  "name": "Tensordyne (formerly Recogni)",
+  "ats": "greenhouse",
+  "slug": "tensordyne",
+  "sectors": [
+   "chips",
+   "ai"
+  ]
+ },
+ {
   "name": "Tenstorrent",
   "ats": "greenhouse",
   "slug": "tenstorrent",
@@ -5691,6 +5752,14 @@
   ]
  },
  {
+  "name": "Transluce",
+  "ats": "gem",
+  "slug": "transluce",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "TransMarket Group",
   "ats": "greenhouse",
   "slug": "transmarketgroup",
@@ -5805,6 +5874,14 @@
   ]
  },
  {
+  "name": "Umbra",
+  "ats": "workable",
+  "slug": "umbra-1",
+  "sectors": [
+   "space"
+  ]
+ },
+ {
   "name": "Until",
   "ats": "lever",
   "slug": "until",
@@ -5895,6 +5972,15 @@
   ]
  },
  {
+  "name": "Veeam",
+  "ats": "greenhouse",
+  "slug": "veeamsoftware",
+  "sectors": [
+   "software",
+   "ai"
+  ]
+ },
+ {
   "name": "Veeva Systems",
   "ats": "lever",
   "slug": "veeva",
@@ -5967,6 +6053,14 @@
   "slug": "virturecruitinghidden",
   "sectors": [
    "quant"
+  ]
+ },
+ {
+  "name": "Vital Lyfe",
+  "ats": "ashby",
+  "slug": "vital-lyfe",
+  "sectors": [
+   "energy"
   ]
  },
  {
