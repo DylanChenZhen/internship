@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-13",
+ "checked": "2026-12-14",
  "janestreet": [
   {
    "id": "jane-street-amp",
@@ -155,7 +155,7 @@
    "rolling": false,
    "sessions": [
     {
-     "where": "OFF / SITE",
+     "where": "Virtual",
      "dates": null,
      "deadline": "2026-11-16"
     }
@@ -174,6 +174,10 @@
    ],
    "topics": [],
    "years": [
+    "first-year",
+    "sophomore",
+    "junior",
+    "senior",
     "grad"
    ],
    "summary": "Over the course of a few days, undergraduates and graduate students, who have experienced barriers to access and opportunity with advanced STEM educational experiences, explore our trading, software development, and strategy and product teams in this interactive program. Please note: IN FOCUS program dates are moving to May 2027. Applications will re-open at a later date.",
@@ -270,6 +274,10 @@
    ],
    "topics": [],
    "years": [
+    "first-year",
+    "sophomore",
+    "junior",
+    "senior",
     "grad"
    ],
    "summary": "Current university students including undergraduate, graduate, and PhD students are invited to learn about Jane Street in this fun and engaging day-long program.",
