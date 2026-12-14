@@ -10,7 +10,7 @@ page that rebuilds itself every morning.
 
 | Section | What it holds | Where it comes from |
 |---|---|---|
-| Jobs | About 490 internships, co-ops, new-grad roles and company fellowships posted in the last 14 days, and about 150 more open all year under a filter of their own, from the 651 companies read (about 200 of them have one listed) | Read every day from each employer's own job board |
+| Jobs | About 490 internships, co-ops, new-grad roles and company fellowships posted in the last 14 days, and about 150 more open all year under a filter of their own, from the 746 companies read (about 200 of them have one listed) | Read every day from each employer's own job board |
 | Discovery programs | Short programs firms run to meet students early: Jane Street FTTP and INSIGHT, Optiver FutureFocus, SIG Discovery and others | Jane Street's are read daily from its site; the rest are checked by hand |
 | Startup programs | Fellowships, grants, accelerators, student venture funds | Checked by hand |
 | Research | Summer research programs, lab internships, research fellowships (AI and CS labs, neuroscience, national labs, NASA, CERN) | Checked by hand |
@@ -57,7 +57,7 @@ announced yet, not confirmed recently, closed for this cycle.
 ## How it works
 
 ```
-data/companies.json ──► read 663 boards ──► keep student roles ──► merge with yesterday ──► dist/
+data/companies.json ──► read 758 boards ──► keep student roles ──► merge with yesterday ──► dist/
    (the registry)        (16 at a time)       (tracker/classify.py)   (data/roles.json)      site + data.json
 ```
 
@@ -170,13 +170,13 @@ different trade: a hand-picked list, a wider range of opportunity, one run a day
 
 | | internship-alerts (Dec 2026) | this project |
 |---|---|---|
-| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 663, each checked to work |
+| Boards read | about 5,700, of which roughly 2,000 are quarantined as failing | 758, each checked to work |
 | Runs | 48 a day, 2 to 9 minutes each | 1 a day, two or three minutes of reading |
 | Commits | two per run, rewriting a 3 MB JSON store, a 140 KB README and a 2 MB page | one a day of line-per-role files; the site itself is not committed |
 | Page | 2 MB of HTML with the data inlined | 14 KB of page, script and styles plus one data file of about 140 KB (gzipped) |
 | Dependencies | httpx and others, installed each run | Python standard library |
 | Scope | US tech internships for one summer | internships, co-ops, new grad, fellowships and programs across software, AI, hardware, mechanical, robotics, science and quant, in any region |
-| Programs | three | about 480, with deadlines |
+| Programs | three | about 490, with deadlines |
 | Alerts | Discord, Telegram, email | none |
 
 ## Acknowledgements

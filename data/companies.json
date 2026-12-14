@@ -91,11 +91,27 @@
   ]
  },
  {
+  "name": "AeroVect",
+  "ats": "smartrecruiters",
+  "slug": "AeroVect",
+  "sectors": [
+   "autonomy"
+  ]
+ },
+ {
   "name": "Affirm",
   "ats": "greenhouse",
   "slug": "affirm",
   "sectors": [
    "software"
+  ]
+ },
+ {
+  "name": "AfterQuery",
+  "ats": "ashby",
+  "slug": "AfterQuery",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -221,6 +237,14 @@
   ]
  },
  {
+  "name": "Amplify",
+  "ats": "ashby",
+  "slug": "amplify",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Andrenam",
   "ats": "gem",
   "slug": "andrenam",
@@ -303,6 +327,14 @@
   ]
  },
  {
+  "name": "AON3D",
+  "ats": "greenhouse",
+  "slug": "aon3d",
+  "sectors": [
+   "robotics"
+  ]
+ },
+ {
   "name": "Apex",
   "ats": "ashby",
   "slug": "apex-technology-inc",
@@ -360,6 +392,15 @@
   ]
  },
  {
+  "name": "Arc Boat Company",
+  "ats": "greenhouse",
+  "slug": "arcboatcompany",
+  "sectors": [
+   "energy",
+   "software"
+  ]
+ },
+ {
   "name": "Arc Institute",
   "ats": "greenhouse",
   "slug": "arcinstitute",
@@ -408,6 +449,15 @@
   "sectors": [
    "ai",
    "software"
+  ]
+ },
+ {
+  "name": "Arondite",
+  "ats": "workable",
+  "slug": "arondite",
+  "sectors": [
+   "defense",
+   "ai"
   ]
  },
  {
@@ -492,6 +542,15 @@
   ]
  },
  {
+  "name": "Atalanta",
+  "ats": "ashby",
+  "slug": "atalanta",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Atom Computing",
   "ats": "lever",
   "slug": "atomcomputing",
@@ -523,6 +582,14 @@
   "sectors": [
    "robotics",
    "software"
+  ]
+ },
+ {
+  "name": "Aurelian",
+  "ats": "ashby",
+  "slug": "aurelian",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -585,6 +652,15 @@
   ]
  },
  {
+  "name": "Axon (internships board)",
+  "ats": "greenhouse",
+  "slug": "axontalentcommunity",
+  "sectors": [
+   "defense",
+   "software"
+  ]
+ },
+ {
   "name": "AXQ Capital",
   "ats": "greenhouse",
   "slug": "axq",
@@ -631,6 +707,15 @@
   "slug": "basis-research",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Bayesian Health",
+  "ats": "ashby",
+  "slug": "bayesianhealth",
+  "sectors": [
+   "ai",
+   "bio"
   ]
  },
  {
@@ -719,6 +804,14 @@
   ]
  },
  {
+  "name": "Blacksmith",
+  "ats": "ashby",
+  "slug": "Blacksmith",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Block",
   "ats": "greenhouse",
   "slug": "block",
@@ -741,6 +834,14 @@
   "sectors": [
    "defense",
    "autonomy"
+  ]
+ },
+ {
+  "name": "Bobyard",
+  "ats": "ashby",
+  "slug": "bobyard",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -773,6 +874,14 @@
   "slug": "braintrust",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Braze",
+  "ats": "greenhouse",
+  "slug": "braze",
+  "sectors": [
+   "software"
   ]
  },
  {
@@ -939,6 +1048,15 @@
   "slug": "category-labs",
   "sectors": [
    "quant",
+   "software"
+  ]
+ },
+ {
+  "name": "Celonis",
+  "ats": "greenhouse",
+  "slug": "celonis",
+  "sectors": [
+   "ai",
    "software"
   ]
  },
@@ -1176,11 +1294,37 @@
   ]
  },
  {
+  "name": "CommonAI",
+  "ats": "workable",
+  "slug": "commonai",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "Commonwealth Fusion Systems",
   "ats": "lever",
   "slug": "cfsenergy",
   "sectors": [
    "energy"
+  ]
+ },
+ {
+  "name": "Composio",
+  "ats": "ashby",
+  "slug": "composio",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
+  "name": "ConductorAI",
+  "ats": "ashby",
+  "slug": "conductorai",
+  "sectors": [
+   "ai",
+   "defense"
   ]
  },
  {
@@ -1219,6 +1363,15 @@
   ]
  },
  {
+  "name": "Courier Health",
+  "ats": "greenhouse",
+  "slug": "courierhealth",
+  "sectors": [
+   "software",
+   "bio"
+  ]
+ },
+ {
   "name": "Cowboy Space Corp.",
   "ats": "ashby",
   "slug": "cowboyspace",
@@ -1253,6 +1406,15 @@
   ]
  },
  {
+  "name": "Cryptic Vector",
+  "ats": "greenhouse",
+  "slug": "crypticvector",
+  "sectors": [
+   "defense",
+   "software"
+  ]
+ },
+ {
   "name": "CTGT",
   "ats": "ashby",
   "slug": "ctgt",
@@ -1266,6 +1428,14 @@
   "slug": "cx2",
   "sectors": [
    "defense"
+  ]
+ },
+ {
+  "name": "Cylake",
+  "ats": "ashby",
+  "slug": "cylake-inc",
+  "sectors": [
+   "software"
   ]
  },
  {
@@ -1290,6 +1460,14 @@
   "name": "Da Vinci",
   "ats": "greenhouse",
   "slug": "davinciderivatives",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Data Intellect",
+  "ats": "smartrecruiters",
+  "slug": "DataIntellect",
   "sectors": [
    "quant"
   ]
@@ -1325,6 +1503,22 @@
   "slug": "deepgram",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Deeplocal",
+  "ats": "greenhouse",
+  "slug": "deeplocal",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
+  "name": "Deeter Analytics",
+  "ats": "ashby",
+  "slug": "deeter-analytics",
+  "sectors": [
+   "quant"
   ]
  },
  {
@@ -1375,6 +1569,15 @@
   "sectors": [
    "robotics",
    "defense"
+  ]
+ },
+ {
+  "name": "DMC Engineering",
+  "ats": "greenhouse",
+  "slug": "dmcengineering_campus",
+  "sectors": [
+   "robotics",
+   "software"
   ]
  },
  {
@@ -1492,6 +1695,14 @@
   ]
  },
  {
+  "name": "Edgehog Trading",
+  "ats": "rippling",
+  "slug": "edgehog-trading",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
   "name": "Efficient Computer",
   "ats": "greenhouse",
   "slug": "efficientcomputer",
@@ -1541,6 +1752,14 @@
   ]
  },
  {
+  "name": "EliseAI",
+  "ats": "ashby",
+  "slug": "eliseai",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "Ellipsis Labs",
   "ats": "ashby",
   "slug": "ellipsislabs",
@@ -1556,6 +1775,14 @@
   "sectors": [
    "space",
    "autonomy"
+  ]
+ },
+ {
+  "name": "Encephalo Investments",
+  "ats": "smartrecruiters",
+  "slug": "EncephaloInvestments",
+  "sectors": [
+   "quant"
   ]
  },
  {
@@ -1732,6 +1959,23 @@
   ]
  },
  {
+  "name": "Faros",
+  "ats": "ashby",
+  "slug": "faros-ai",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
+  "name": "Fellow",
+  "ats": "ashby",
+  "slug": "fellowai",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Fervo Energy",
   "ats": "greenhouse",
   "slug": "fervoenergy",
@@ -1808,6 +2052,14 @@
   ]
  },
  {
+  "name": "Flexcompute",
+  "ats": "workable",
+  "slug": "flexcompute",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Flow Traders",
   "ats": "greenhouse",
   "slug": "flowtraders",
@@ -1875,6 +2127,15 @@
   ]
  },
  {
+  "name": "Foundation",
+  "ats": "rippling",
+  "slug": "foundation-robotics",
+  "sectors": [
+   "robotics",
+   "defense"
+  ]
+ },
+ {
   "name": "Freeform",
   "ats": "greenhouse",
   "slug": "freeformfuturecorp",
@@ -1900,6 +2161,15 @@
   ]
  },
  {
+  "name": "Further",
+  "ats": "greenhouse",
+  "slug": "furtherearlycareer",
+  "sectors": [
+   "software",
+   "ai"
+  ]
+ },
+ {
   "name": "Galaxy",
   "ats": "greenhouse",
   "slug": "galaxydigitalservices",
@@ -1911,6 +2181,14 @@
   "name": "Garda Capital Partners",
   "ats": "greenhouse",
   "slug": "gardacp",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
+  "name": "Gauntlet",
+  "ats": "lever",
+  "slug": "gauntlet",
   "sectors": [
    "quant"
   ]
@@ -2001,6 +2279,48 @@
   ]
  },
  {
+  "name": "Genius AI",
+  "ats": "ashby",
+  "slug": "geniusai",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
+  "name": "Genius Sports",
+  "ats": "greenhouse",
+  "slug": "geniussports",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
+  "name": "GenMD",
+  "ats": "ashby",
+  "slug": "genmd",
+  "sectors": [
+   "ai",
+   "bio"
+  ]
+ },
+ {
+  "name": "GenScript",
+  "ats": "greenhouse",
+  "slug": "genscript",
+  "sectors": [
+   "bio"
+  ]
+ },
+ {
+  "name": "Georgian",
+  "ats": "ashby",
+  "slug": "georgian",
+  "sectors": [
+   "ai",
+   "robotics"
+  ]
+ },
+ {
   "name": "Ginkgo Bioworks",
   "ats": "greenhouse",
   "slug": "ginkgobioworks",
@@ -2032,6 +2352,23 @@
   "slug": "gleanwork",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "Goaly",
+  "ats": "ashby",
+  "slug": "goaly",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
+  "name": "GoFundMe",
+  "ats": "greenhouse",
+  "slug": "gofundme",
+  "sectors": [
+   "ai",
+   "software"
   ]
  },
  {
@@ -2099,6 +2436,14 @@
   ]
  },
  {
+  "name": "Graviton Research Capital",
+  "ats": "greenhouse",
+  "slug": "gravitonresearchcapital",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
   "name": "GrayMatter Robotics",
   "ats": "ashby",
   "slug": "graymatter-robotics",
@@ -2112,6 +2457,16 @@
   "slug": "groq",
   "sectors": [
    "chips",
+   "ai"
+  ]
+ },
+ {
+  "name": "GRVTY",
+  "ats": "greenhouse",
+  "slug": "grvty",
+  "sectors": [
+   "defense",
+   "software",
    "ai"
   ]
  },
@@ -2222,6 +2577,15 @@
   "slug": "heirloomcarbon",
   "sectors": [
    "energy"
+  ]
+ },
+ {
+  "name": "Helical",
+  "ats": "workable",
+  "slug": "helical",
+  "sectors": [
+   "ai",
+   "bio"
   ]
  },
  {
@@ -2367,6 +2731,15 @@
   ]
  },
  {
+  "name": "Hyphenate",
+  "ats": "ashby",
+  "slug": "hyphenate",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Iambic Therapeutics",
   "ats": "ashby",
   "slug": "iambic-therapeutics",
@@ -2507,6 +2880,14 @@
   ]
  },
  {
+  "name": "Institute of Foundation Models",
+  "ats": "lever",
+  "slug": "ifm-us",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "Integra FEC",
   "ats": "greenhouse",
   "slug": "integrainterns",
@@ -2515,11 +2896,36 @@
   ]
  },
  {
+  "name": "Integrate",
+  "ats": "ashby",
+  "slug": "integrate",
+  "sectors": [
+   "software",
+   "defense"
+  ]
+ },
+ {
+  "name": "InterSystems",
+  "ats": "greenhouse",
+  "slug": "intersystems",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Intrinsic",
   "ats": "greenhouse",
   "slug": "intrinsicrobotics",
   "sectors": [
    "robotics"
+  ]
+ },
+ {
+  "name": "Intropic",
+  "ats": "lever",
+  "slug": "intropic",
+  "sectors": [
+   "quant"
   ]
  },
  {
@@ -2540,11 +2946,28 @@
   ]
  },
  {
+  "name": "ION Group",
+  "ats": "lever",
+  "slug": "ion",
+  "sectors": [
+   "software",
+   "quant"
+  ]
+ },
+ {
   "name": "IonQ",
   "ats": "greenhouse",
   "slug": "ionq",
   "sectors": [
    "chips"
+  ]
+ },
+ {
+  "name": "iSAM",
+  "ats": "greenhouse",
+  "slug": "isam",
+  "sectors": [
+   "quant"
   ]
  },
  {
@@ -2639,6 +3062,15 @@
   ]
  },
  {
+  "name": "Kira Learning",
+  "ats": "ashby",
+  "slug": "kira",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Kitware",
   "ats": "lever",
   "slug": "kitware",
@@ -2653,6 +3085,14 @@
   "slug": "klaviyo",
   "sectors": [
    "software"
+  ]
+ },
+ {
+  "name": "Koah",
+  "ats": "ashby",
+  "slug": "koahlabs",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -2723,11 +3163,27 @@
   ]
  },
  {
+  "name": "Legend Biotech",
+  "ats": "greenhouse",
+  "slug": "legendcareers",
+  "sectors": [
+   "bio"
+  ]
+ },
+ {
   "name": "LeoLabs",
   "ats": "greenhouse",
   "slug": "leolabsinc",
   "sectors": [
    "space"
+  ]
+ },
+ {
+  "name": "Lexington Medical",
+  "ats": "greenhouse",
+  "slug": "lexingtonmedical",
+  "sectors": [
+   "bio"
   ]
  },
  {
@@ -2773,6 +3229,15 @@
   ]
  },
  {
+  "name": "LiteLLM",
+  "ats": "ashby",
+  "slug": "litellm",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "LlamaIndex",
   "ats": "ashby",
   "slug": "llamaindex",
@@ -2794,6 +3259,14 @@
   "slug": "loftorbital",
   "sectors": [
    "space"
+  ]
+ },
+ {
+  "name": "Longshot Systems",
+  "ats": "workable",
+  "slug": "longshot-systems-ltd",
+  "sectors": [
+   "quant"
   ]
  },
  {
@@ -2830,6 +3303,14 @@
   ]
  },
  {
+  "name": "Luminance",
+  "ats": "workable",
+  "slug": "luminance-1",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "Lunar Energy",
   "ats": "greenhouse",
   "slug": "lunarenergy",
@@ -2860,6 +3341,15 @@
   "sectors": [
    "autonomy",
    "ai"
+  ]
+ },
+ {
+  "name": "Machina Cognita Technologies",
+  "ats": "ashby",
+  "slug": "machinacognita",
+  "sectors": [
+   "ai",
+   "software"
   ]
  },
  {
@@ -3023,6 +3513,14 @@
   ]
  },
  {
+  "name": "Minitab",
+  "ats": "greenhouse",
+  "slug": "minitab",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "Mirage (Captions)",
   "ats": "ashby",
   "slug": "mirage",
@@ -3061,6 +3559,15 @@
   "sectors": [
    "ai",
    "software"
+  ]
+ },
+ {
+  "name": "Monarch Quantum",
+  "ats": "workable",
+  "slug": "monarch-quantum",
+  "sectors": [
+   "chips",
+   "robotics"
   ]
  },
  {
@@ -3170,6 +3677,14 @@
   ]
  },
  {
+  "name": "NeoSigma",
+  "ats": "rippling",
+  "slug": "neosigma",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "Neros",
   "ats": "greenhouse",
   "slug": "nerostechnologies",
@@ -3199,6 +3714,15 @@
   "sectors": [
    "neuro",
    "ai"
+  ]
+ },
+ {
+  "name": "Netic",
+  "ats": "ashby",
+  "slug": "netic",
+  "sectors": [
+   "ai",
+   "software"
   ]
  },
  {
@@ -3235,6 +3759,15 @@
   ]
  },
  {
+  "name": "NewsBreak",
+  "ats": "greenhouse",
+  "slug": "newsbreak",
+  "sectors": [
+   "ai",
+   "software"
+  ]
+ },
+ {
   "name": "Nimble",
   "ats": "greenhouse",
   "slug": "nimblerobotics",
@@ -3259,6 +3792,15 @@
    "software",
    "defense",
    "space"
+  ]
+ },
+ {
+  "name": "Nooks",
+  "ats": "ashby",
+  "slug": "nooks",
+  "sectors": [
+   "ai",
+   "software"
   ]
  },
  {
@@ -3320,6 +3862,15 @@
   ]
  },
  {
+  "name": "Octaura",
+  "ats": "greenhouse",
+  "slug": "octaura",
+  "sectors": [
+   "quant",
+   "software"
+  ]
+ },
+ {
   "name": "Odyssey",
   "ats": "ashby",
   "slug": "odysseyml",
@@ -3361,6 +3912,23 @@
   ]
  },
  {
+  "name": "onepot",
+  "ats": "ashby",
+  "slug": "onepot",
+  "sectors": [
+   "ai",
+   "bio"
+  ]
+ },
+ {
+  "name": "Onyx Capital Group",
+  "ats": "workable",
+  "slug": "onyx-capital-group",
+  "sectors": [
+   "quant"
+  ]
+ },
+ {
   "name": "OpenAI",
   "ats": "ashby",
   "slug": "openai",
@@ -3383,6 +3951,14 @@
   "slug": "optiverus",
   "sectors": [
    "quant"
+  ]
+ },
+ {
+  "name": "OpusClip",
+  "ats": "ashby",
+  "slug": "opusclip",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -3439,6 +4015,14 @@
   ]
  },
  {
+  "name": "Pacific Defense",
+  "ats": "workable",
+  "slug": "pacific-defense",
+  "sectors": [
+   "defense"
+  ]
+ },
+ {
   "name": "Pacific Fusion",
   "ats": "greenhouse",
   "slug": "pacificfusion",
@@ -3464,6 +4048,14 @@
   ]
  },
  {
+  "name": "Panther Life Sciences",
+  "ats": "ashby",
+  "slug": "panther-life-sciences",
+  "sectors": [
+   "bio"
+  ]
+ },
+ {
   "name": "Parallel Systems",
   "ats": "greenhouse",
   "slug": "parallel",
@@ -3475,6 +4067,14 @@
   "name": "Parallel Web Systems",
   "ats": "ashby",
   "slug": "parallel",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
+  "name": "Parasail",
+  "ats": "ashby",
+  "slug": "parasail",
   "sectors": [
    "ai"
   ]
@@ -3512,6 +4112,15 @@
   ]
  },
  {
+  "name": "Persimmons",
+  "ats": "workable",
+  "slug": "persimmons-ai",
+  "sectors": [
+   "chips",
+   "ai"
+  ]
+ },
+ {
   "name": "Persona",
   "ats": "ashby",
   "slug": "persona",
@@ -3535,6 +4144,14 @@
   "sectors": [
    "neuro",
    "bio"
+  ]
+ },
+ {
+  "name": "Phonic",
+  "ats": "ashby",
+  "slug": "phonic",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -3636,6 +4253,14 @@
   ]
  },
  {
+  "name": "Plot",
+  "ats": "ashby",
+  "slug": "plot",
+  "sectors": [
+   "ai"
+  ]
+ },
+ {
   "name": "Pluralis Research",
   "ats": "ashby",
   "slug": "pluralis-research",
@@ -3728,6 +4353,14 @@
   ]
  },
  {
+  "name": "Proxima Fusion",
+  "ats": "ashby",
+  "slug": "proxima-fusion",
+  "sectors": [
+   "energy"
+  ]
+ },
+ {
   "name": "PsiQuantum",
   "ats": "greenhouse",
   "slug": "psiquantum",
@@ -3778,6 +4411,15 @@
   ]
  },
  {
+  "name": "QuantCo",
+  "ats": "lever",
+  "slug": "quantco-",
+  "sectors": [
+   "ai",
+   "quant"
+  ]
+ },
+ {
   "name": "Quantinuum",
   "ats": "lever",
   "slug": "quantinuum",
@@ -3803,6 +4445,23 @@
   ]
  },
  {
+  "name": "Qumulo",
+  "ats": "ashby",
+  "slug": "qumulo",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
+  "name": "Quora",
+  "ats": "ashby",
+  "slug": "quora",
+  "sectors": [
+   "software",
+   "ai"
+  ]
+ },
+ {
   "name": "Radiant",
   "ats": "ashby",
   "slug": "radiant-industries",
@@ -3816,6 +4475,16 @@
   "slug": "radixuniversity",
   "sectors": [
    "quant"
+  ]
+ },
+ {
+  "name": "Raft",
+  "ats": "greenhouse",
+  "slug": "raft",
+  "sectors": [
+   "defense",
+   "software",
+   "ai"
   ]
  },
  {
@@ -3835,11 +4504,27 @@
   ]
  },
  {
+  "name": "RAVE Aerospace",
+  "ats": "workable",
+  "slug": "raveaerospace",
+  "sectors": [
+   "space"
+  ]
+ },
+ {
   "name": "Re:Build Manufacturing",
   "ats": "greenhouse",
   "slug": "rebuildmanufacturing",
   "sectors": [
    "robotics"
+  ]
+ },
+ {
+  "name": "Reasonable AI",
+  "ats": "workable",
+  "slug": "reasonable",
+  "sectors": [
+   "ai"
   ]
  },
  {
@@ -3849,6 +4534,14 @@
   "sectors": [
    "bio",
    "ai"
+  ]
+ },
+ {
+  "name": "Red Rabbit Robotics",
+  "ats": "workable",
+  "slug": "red-rabbit-robotics",
+  "sectors": [
+   "robotics"
   ]
  },
  {
@@ -3933,6 +4626,14 @@
   ]
  },
  {
+  "name": "Relling",
+  "ats": "ashby",
+  "slug": "relling",
+  "sectors": [
+   "robotics"
+  ]
+ },
+ {
   "name": "Render",
   "ats": "ashby",
   "slug": "render",
@@ -3973,6 +4674,14 @@
   "sectors": [
    "software",
    "ai"
+  ]
+ },
+ {
+  "name": "Resurgent Industries",
+  "ats": "ashby",
+  "slug": "resurgent-industries",
+  "sectors": [
+   "robotics"
   ]
  },
  {
@@ -4069,6 +4778,15 @@
   "name": "RoboForce",
   "ats": "greenhouse",
   "slug": "roboforce",
+  "sectors": [
+   "robotics",
+   "ai"
+  ]
+ },
+ {
+  "name": "Robotics and AI Institute",
+  "ats": "lever",
+  "slug": "rai",
   "sectors": [
    "robotics",
    "ai"
@@ -4324,6 +5042,14 @@
   ]
  },
  {
+  "name": "Sigma Defense",
+  "ats": "workable",
+  "slug": "sigmadefense",
+  "sectors": [
+   "defense"
+  ]
+ },
+ {
   "name": "Sila",
   "ats": "greenhouse",
   "slug": "silananotechnologies",
@@ -4353,6 +5079,14 @@
   "slug": "singlestore",
   "sectors": [
    "software"
+  ]
+ },
+ {
+  "name": "SirenOpt",
+  "ats": "greenhouse",
+  "slug": "sirenopt",
+  "sectors": [
+   "chips"
   ]
  },
  {
@@ -4474,6 +5208,14 @@
   ]
  },
  {
+  "name": "Sorting Robotics",
+  "ats": "workable",
+  "slug": "sorting-robotics",
+  "sectors": [
+   "robotics"
+  ]
+ },
+ {
   "name": "Sourcegraph",
   "ats": "greenhouse",
   "slug": "sourcegraph91",
@@ -4535,6 +5277,14 @@
   "slug": "spire",
   "sectors": [
    "space"
+  ]
+ },
+ {
+  "name": "SpruceID",
+  "ats": "ashby",
+  "slug": "spruceid",
+  "sectors": [
+   "software"
   ]
  },
  {
@@ -4932,6 +5682,15 @@
   ]
  },
  {
+  "name": "Trace",
+  "ats": "ashby",
+  "slug": "tracelabs",
+  "sectors": [
+   "ai",
+   "robotics"
+  ]
+ },
+ {
   "name": "TransMarket Group",
   "ats": "greenhouse",
   "slug": "transmarketgroup",
@@ -5038,6 +5797,14 @@
   ]
  },
  {
+  "name": "UK Atomic Energy Authority",
+  "ats": "smartrecruiters",
+  "slug": "UKAtomicEnergyAuthority",
+  "sectors": [
+   "energy"
+  ]
+ },
+ {
   "name": "Until",
   "ats": "lever",
   "slug": "until",
@@ -5125,6 +5892,15 @@
   "slug": "vaticlabs",
   "sectors": [
    "quant"
+  ]
+ },
+ {
+  "name": "Veeva Systems",
+  "ats": "lever",
+  "slug": "veeva",
+  "sectors": [
+   "software",
+   "bio"
   ]
  },
  {
@@ -5352,6 +6128,14 @@
   ]
  },
  {
+  "name": "Woolpert",
+  "ats": "greenhouse",
+  "slug": "woolpert",
+  "sectors": [
+   "software"
+  ]
+ },
+ {
   "name": "WorkOS",
   "ats": "ashby",
   "slug": "workos",
@@ -5365,6 +6149,14 @@
   "slug": "worldlabs",
   "sectors": [
    "ai"
+  ]
+ },
+ {
+  "name": "World View",
+  "ats": "lever",
+  "slug": "world-view-enterprises-inc.",
+  "sectors": [
+   "space"
   ]
  },
  {
@@ -5439,6 +6231,14 @@
   "slug": "xpengmotors",
   "sectors": [
    "autonomy"
+  ]
+ },
+ {
+  "name": "Xterra AI",
+  "ats": "ashby",
+  "slug": "Xterra%20AI",
+  "sectors": [
+   "ai"
   ]
  },
  {
