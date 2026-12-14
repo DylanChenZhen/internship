@@ -466,6 +466,10 @@ def amazon(board, warn=logging.warning):
 
 # ---------------------------------------------------------------- Eightfold
 
+# Seconds between pages on pcsx sites. Microsoft's answers 429 by the third
+# page at 5 s apart and took eleven pages at 15 s apart (December 2026).
+PCSX_PACE = 15
+
 def eightfold(board, warn=logging.warning):
     """Eightfold career sites (Microsoft, Netflix, ...): keyword searches."""
     host, domain = board["host"], board.get("domain", "")
@@ -475,10 +479,11 @@ def eightfold(board, warn=logging.warning):
     def fetch_page(query, start):
         if pcsx:
             if start:
-                time.sleep(5)  # small pages, and back-to-back requests get throttled
+                time.sleep(PCSX_PACE)
             url = ("https://%s/api/pcsx/search?domain=%s&query=%s&start=%d&sort_by=timestamp"
                    % (host, domain, quote(query), start))
-            data = http.get_json(url, browser=True)
+            # A 429 with no Retry-After clears within a minute or so: wait 10, 20, 30, 40 s.
+            data = http.get_json(url, browser=True, retries=4)
             data = data.get("data") if isinstance(data, dict) else None
         else:
             url = ("https://%s/api/apply/v2/jobs?domain=%s&query=%s&num=%d&start=%d&sort_by=timestamp"

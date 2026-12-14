@@ -57,6 +57,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(result["postings"][0]["url"], "https://jobs.lab.example/jobs/1")
         self.assertFalse(result["complete"])
         self.assertIn("429", result["warning"])
+        sleep.assert_called_once_with(sources.PCSX_PACE)
+        self.assertEqual(get.call_args.kwargs["retries"], 4)     # throttling needs longer than the default retries
 
     @patch("tracker.http.get_json")
     def test_a_duplicate_first_page_on_a_second_query_does_not_hide_page_two(self, get):
