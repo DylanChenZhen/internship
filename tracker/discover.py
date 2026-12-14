@@ -22,6 +22,13 @@ _HOSTS = {
     "jobs.gem.com": "gem",
 }
 
+# Boards that only repeat postings already read from another board: "board": "the board it repeats".
+SAME_AS = {
+    "greenhouse:janestreet": "janestreet:janestreet",          # the same job ids as janestreet.com's own feed
+    "greenhouse:atoms": "greenhouse:cssmerge",                 # Atoms posts the same roles on both
+    "greenhouse:ctccampusboard": "greenhouse:chicagotradingcampus",
+}
+
 
 def board_from_url(url):
     """Recognize employer links that our readers support, including embedded forms."""
@@ -60,6 +67,7 @@ def candidates(listings, boards, today=None):
         raise ValueError("expected an array of listings")
     today = today or date.today()
     known = {unquote(sources.board_key(b)).casefold() for b in boards}
+    known |= {copy for copy, original in SAME_AS.items() if original in known}
     found = {}
     for job in listings:
         if not isinstance(job, dict) or not job.get("active") or not job.get("is_visible", True):

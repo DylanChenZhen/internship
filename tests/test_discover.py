@@ -34,6 +34,13 @@ class Discovery(unittest.TestCase):
         self.assertEqual(len(result[0]["urls"]), 1)
         self.assertEqual(len(boards), 1)
 
+    def test_a_board_that_repeats_one_already_read_is_not_suggested(self):
+        listing = [{"company_name": "Jane Street", "active": True,
+                    "url": "https://job-boards.greenhouse.io/janestreet/jobs/1"}]
+        read = [{"name": "Jane Street", "ats": "janestreet", "slug": "janestreet"}]
+        self.assertEqual(discover.candidates(listing, read, date(2026, 12, 13)), [])
+        self.assertEqual(len(discover.candidates(listing, [], date(2026, 12, 13))), 1)
+
     @patch("builtins.print")
     @patch("tracker.http.get_json", return_value=[])
     def test_check_respects_configured_host(self, get, output):
