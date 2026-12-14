@@ -56,6 +56,32 @@ class Level(unittest.TestCase):
         ("Stage Separation Engineer", "", (None, "experienced")),
         ("QT Connect 2027 - EU/UK", "Intern", ("program", None)),
         ("Robotics Co Op", "", ("intern", None)),
+        # A job hired through the student channel, not a job running it.
+        ("Software Engineer (New Grad Program)", "", ("newgrad", None)),
+        ("Software Dev Engineer I, Amazon University Talent Acquisition", "", ("newgrad", None)),
+        ("Software Development Engineer, Amazon University Talent Acquisition", "Intern", ("intern", None)),
+        ("Solutions Architect, APJ Early Career Talent", "", ("newgrad", None)),
+        ("Early Career & University Recruiter", "", (None, "staff")),
+        ("Solutions Engineer – State, Local, Educational (SLED) Campus Security", "", (None, "staff")),
+        # Other ways firms say new grad.
+        ("Fluids Systems Engineer, Space Emerging Talent", "Full-time", ("newgrad", None)),
+        ("Investment Services Emerging Talent Network", "", (None, "pipeline")),
+        ("Staff Mechanical Engineer (Fresh Graduates) - ATE", "Full-time | Entry Level", ("newgrad", None)),
+        ("Campus Quantitative Researcher | Trading Team PhD/Postdoc (Full-Time)", "", ("newgrad", None)),
+        ("Applications Engineering Rotation", "Full Time", ("newgrad", None)),
+        ("IT Development Program (3 Months - Path to Hire)", "", ("newgrad", None)),
+        ("Quantitative Trader/Researcher - 2027", "", ("newgrad", None)),
+        ("Quantitative Trader / Researcher - US", "", (None, "experienced")),
+        ("Electrical Integration Associate - RF (Summer 2027)", "N1", ("newgrad", None)),
+        ("Predoctoral Young Investigator, Open Ecosystem", "", ("fellowship", None)),
+        ("「启元计划」2027 暑期实习｜量化研究实习生", "", ("intern", None)),
+        ("2027 校园招聘｜量化研究员", "", ("newgrad", None)),
+        # A form is a form even when it says internship, unless it names the role.
+        ("Don't see internships you are looking for?", "", (None, "pipeline")),
+        ("Summer 2027 Internships - General Interest Posting", "", (None, "pipeline")),
+        ("Interested in an internship?", "", (None, "pipeline")),
+        ("Future Internship Opportunities", "", (None, "pipeline")),
+        ("Expression of Interest: Internships 2027", "", ("intern", None)),
     ]
 
     def test_cases(self):
@@ -68,6 +94,7 @@ class Fields(unittest.TestCase):
     CASES = [
         # title, department, the company's sectors, expected
         ("Software Engineer Intern", "", ["software"], ["software"]),
+        ("2027 校园招聘｜量化研究员", "", ["quant"], ["quant"]),             # 量化 is quant
         ("Software Engineer Intern, Machine Learning", "", ["software"], ["ai", "software"]),
         ("Machine Learning Engineer Intern", "", ["neuro"], ["ai"]),
         ("Analog and Mixed-Signal IC Design Engineer Intern", "", ["neuro"], ["hardware"]),

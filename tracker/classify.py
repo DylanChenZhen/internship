@@ -43,7 +43,7 @@ def _rx(*parts, **kw):
 _INTERN = _rx(
     r"interns?\b", r"internships?\b", r"co[- ‐‑]?ops?\b", r"working student", r"student worker",
     r"werkstudent(?:in)?\b", r"praktikum", r"praktikant(?:in)?\b", r"stagiaire", r"duales studium\b",
-    r"stage de fin d['’]études\b", r"インターンシップ",
+    r"stage de fin d['’]études\b", r"インターンシップ", r"实习", r"인턴",
     r"summer (?:analyst|associate|student|scholar)s?\b", r"externs?(?:hip)?s?\b",
     r"(?:graduate|phd|doctoral|master'?s) student\b", r"student (?:researcher|engineer|developer|trainee)\b",
     r"(?:master'?s?|bachelor'?s?|msc|bsc|diploma) thesis\b", r"thesis (?:student|project|work)\b",
@@ -54,8 +54,12 @@ _COOP = _rx(r"co[- ‐‑]?ops?\b")
 _NEWGRAD = _rx(
     r"new[\s-]?grad(?:uate)?s?\b", r"new college grad(?:uate)?s?\b", r"ncg\b",
     r"(?:university|college|recent) grad(?:uate)?s?\b", r"early[\s-]?careers?\b", r"early[\s-]in[\s-]career",
-    r"entry[\s-]level\b", r"emerging talent\s*\(?20\d\d\b",
-    r"associate(?: engineer)? \((?:winter|spring|summer|fall) 20\d\d\)",
+    r"entry[\s-]level\b", r"emerging talent\s*\(?20\d\d\b", r"emerging talent\s*\)?\s*$",
+    r"associate\b[^()]{0,25}\((?:winter|spring|summer|fall) 20\d\d\)",
+    r"fresh grad(?:uate)?s?\b", r"university hires?\b", r"校园招聘", r"新卒",
+    r"campus (?:quant\w*|software|research\w*|engineer\w*|traders?|developers?)\b",
+    r"(?:trader|researcher|engineer|developer)\s*[-–]\s*20\d\d\s*$",
+    r"engineering rotation\b", r"rotation program(?:me)?\b",
     r"graduate (?:program(?:me)?|scheme|rotation\w*|trainee|role|hire|position|opportunit\w+)\b",
     r"graduate (?:software|hardware|engineer\w*|trader|analyst|developer|researcher|quant\w*|data|machine|"
     r"technolog\w+|mechanical|electrical|scientist)\b",
@@ -65,7 +69,7 @@ _NEWGRAD = _rx(
     r"20\d\d (?:start|grads?|graduates?)\b", r"graduat(?:es?|ing) (?:in )?20\d\d\b",
     r"(?:december|spring|winter|fall|may|june|summer) 20\d\d grad(?:uate)?s?\b",
     r"rotational (?:program|leadership|engineer\w*|development)\b",
-    r"(?:engineering|leadership|technology) development program\b", r"associate product manager\b")
+    r"(?:engineering|leadership|technology|it) development program\b", r"associate product manager\b")
 # Entry-level by convention rather than by statement: kept only when the role is
 # plainly technical, so "Junior Quant Developer" stays and "Jr. Sous Chef" goes.
 _JUNIOR = _rx(r"junior\b(?! (?:year|standing|or senior|and senior|/ ?senior))", r"jr\.?(?= )")
@@ -74,7 +78,7 @@ _FELLOWSHIP = _rx(
     r"academy fellow\b",
     r"fellowships?\b", r"fellows program(?:me)?\b", r"residency\b", r"research (?:resident|fellow)s?\b",
     r"(?:ai|ml) (?:research )?resident\b", r"in[- ]residence\b", r"resident\b(?=\s*(?:\(|$|[-–,]))",
-    r"scholars? program(?:me)?\b", r"phd program(?:me)?\b")
+    r"scholars? program(?:me)?\b", r"phd program(?:me)?\b", r"pre-?doc(?:toral)?\b")
 _FELLOW_WORD = _rx(r"fellow\b")
 _NOT_FELLOW = re.compile(
     r"clinical|physician|surgeon|medical|nurs|pharmac|technical fellow|^fellow\b|creator|entrepreneur|"
@@ -105,6 +109,9 @@ _PIPELINE = re.compile(
     r"future opportunit|don.?t see (?:your|the|a) |open application|expressions? of interest|"
     r"register your interest|speculative application|join our team|everything else|amazing candidate|"
     r"interested in (?:an?|our|joining)|connect with us|meet (?:us|the team|our team) at\b", re.I)
+# ...and these are forms even when they say "internship".
+_PIPELINE_ALWAYS = re.compile(
+    r"general interest|don.?t see \w+|interested in an? internship|future internships?\b", re.I)
 _NO_INTERNS = re.compile(r"\bno internships?(?: available| at this time)|\bno intern(?:ship)? program\b", re.I)
 # People who run the student programs are not the students.
 _STAFF = re.compile(
@@ -113,6 +120,12 @@ _STAFF = re.compile(
     r"new grad) (?:programs?|relations|operations|hiring|talent|experience)\b|"
     r"\bprogram (?:coordinator|specialist)\b|\bdean of\b|\binstructor\b|"
     r"\bcampus (?:infrastructure|security|planning|facilities|project|construction|development|operations)\b", re.I)
+# A title that names the student channel it hires through after the job itself
+# ("Software Dev Engineer I, Amazon University Talent Acquisition") is a student
+# role, unless the title also names someone who runs the channel.
+_CHANNEL = re.compile(r"(?:university|campus|early[- ]careers?|new grad)\s+(?:programs?|talent|hiring)", re.I)
+_HIRED = re.compile(r"\b(?:engineer|developer|scientist|architect|researcher)", re.I)
+_RUNS = re.compile(r"\b(?:recruit\w*|sourcer|coordinator|manager|partner|instructor|specialist|director|lead)\b", re.I)
 # ...even when the word "intern" is in their title.
 _STAFF_ALWAYS = re.compile(
     r"\bintern(?:ship)? programs? (?:innovation|manager|management|lead|operations|coordinator|specialist|team|"
@@ -247,7 +260,7 @@ _DATA = _rx(
     r"data scien\w+", r"data analy\w+", r"analytics", r"business intelligence", r"bi\b", r"statistic\w*",
     r"decision scien\w+", r"econom\w+", r"operations research", r"insights? (?:analyst|intern\w*)")
 _QUANT = _rx(
-    r"quant(?!um|inuum)\w*", r"traders?\b", r"market mak\w*", r"portfolio manag\w*", r"algo(?:rithmic)? trading",
+    r"quant(?!um|inuum)\w*", r"量化", r"traders?\b", r"market mak\w*", r"portfolio manag\w*", r"algo(?:rithmic)? trading",
     r"trading\b(?! (?:systems?|platform|infrastructure|technolog\w+|engineer\w*|developer|applications?|"
     r"software|desk|operations|support|tools|floor))")
 _FINANCE = _rx(
@@ -682,14 +695,19 @@ def level(title, hint=""):
     hint = (hint or "").replace("_", " ")
     intern = _INTERN.search(title)
     newgrad = _NEWGRAD.search(title)
-    if _NO_INTERNS.search(title):
+    if _NO_INTERNS.search(title) or _PIPELINE_ALWAYS.search(title):
         return None, "pipeline"
     if _PIPELINE.search(title) and not (intern or newgrad):
         return None, "pipeline"     # an interest form, unless it is how the firm takes its interns
     if _STAFF_ALWAYS.search(title):
         return None, "staff"
-    if _STAFF.search(title) and not intern:
-        return None, "staff"
+    staff = _STAFF.search(title)
+    channel = False
+    if staff and not intern:
+        channel = bool(_CHANNEL.fullmatch(staff.group()) and _HIRED.search(title, 0, staff.start())
+                       and not _RUNS.search(title))
+        if not channel:
+            return None, "staff"
     if _SENIOR.search(title) and not (intern or newgrad):
         return None, "senior"
     manager = _MANAGER.search(title)      # blocks everything but an explicit student word
@@ -706,6 +724,8 @@ def level(title, hint=""):
         return "program", None
     if _HINT_INTERN.search(hint):
         return "intern", None
+    if channel:
+        return "newgrad", None
     if manager:
         return None, "senior"
     if _HINT_EXPERIENCED.search(hint):
