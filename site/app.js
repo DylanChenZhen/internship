@@ -33,13 +33,14 @@
     insight: "Short programs that firms run to meet students early, most of them for first- and second-years: Jane Street's FTTP and INSIGHT, Optiver's FutureFocus and others like them. Jane Street's sessions are read from its own site every day.",
     startup: "Fellowships, grants, accelerators and student venture programs, for starting something of your own or working at a very young company.",
     research: "Summer research programs, lab internships and research fellowships: AI and computer science labs, neuroscience, national labs, NASA and CERN.",
+    community: "Campus ambassador and student-leader programs that companies run (Grok, Claude, Cursor and others), student developer communities, and scholarships and awards. Most ambassador programs take applications all year and pay in credits, swag or a small stipend.",
     companies: "Each company links to its job boards. Counts show student roles in Jobs. Search results can miss postings, and a failed or incomplete read may include roles from an earlier check."
   };
   var COVERAGE = {
     pending: "Awaiting first read", failed: "Could not read", incomplete: "Incomplete read",
     empty: "Rechecking empty board", search: "Search results only"
   };
-  var TRACKS = ["insight", "startup", "research"];
+  var TRACKS = ["insight", "startup", "research", "community"];
   var PAGE = 150;
 
   var D = null;

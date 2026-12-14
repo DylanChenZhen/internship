@@ -24,7 +24,7 @@ from urllib.parse import urljoin
 
 from . import http
 
-TRACKS = ("insight", "startup", "research")
+TRACKS = ("insight", "startup", "research", "community")
 YEARS = ("hs", "first-year", "sophomore", "junior", "senior", "grad", "any")
 DATE_STATES = ("announced", "not_yet_announced", "closed_for_cycle", "rolling")
 STATUSES = ("open", "upcoming", "rolling", "tba", "unconfirmed", "closed")     # in the order the site lists them
