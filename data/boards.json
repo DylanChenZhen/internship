@@ -1,6 +1,13 @@
 {
- "checked": "2026-12-14T11:15:02Z",
- "failing": {},
+ "checked": "2026-12-15T07:54:08Z",
+ "failing": {
+  "greenhouse:togetherai": {
+   "empty": true,
+   "error": "listed no student roles (had 5)",
+   "runs": 1,
+   "since": "2026-12-15"
+  }
+ },
  "known": [
   "amazon:amazon",
   "ashby:1password",
