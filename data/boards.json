@@ -1,16 +1,16 @@
 {
- "checked": "2026-12-16T04:54:33Z",
+ "checked": "2026-12-16T11:17:05Z",
  "failing": {
   "ashby:amplify": {
    "empty": true,
    "error": "listed no student roles (had 5)",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-16"
   },
   "greenhouse:axontalentcommunity": {
    "empty": true,
    "error": "listed no student roles (had 1)",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-16"
   }
  },
