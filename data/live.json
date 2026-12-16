@@ -263,31 +263,6 @@
    "live": true
   },
   {
-   "id": "jane-street-preview",
-   "name": "Preview",
-   "org": "Jane Street",
-   "track": "insight",
-   "type": "Insight program",
-   "fields": [
-    "quant",
-    "software"
-   ],
-   "topics": [],
-   "years": [
-    "first-year",
-    "sophomore",
-    "junior",
-    "senior",
-    "grad"
-   ],
-   "summary": "Current university students including undergraduate, graduate, and PhD students are invited to learn about Jane Street in this fun and engaging day-long program.",
-   "url": "https://www.janestreet.com/join-jane-street/programs-and-events/preview/",
-   "apply_url": "https://www.janestreet.com/join-jane-street/programs-and-events/preview/",
-   "rolling": false,
-   "sessions": [],
-   "live": true
-  },
-  {
    "id": "jane-street-see",
    "name": "SEE",
    "org": "Jane Street",

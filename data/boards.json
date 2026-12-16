@@ -1,16 +1,28 @@
 {
- "checked": "2026-12-16T11:17:05Z",
+ "checked": "2026-12-16T20:03:42Z",
  "failing": {
   "ashby:amplify": {
    "empty": true,
    "error": "listed no student roles (had 5)",
-   "runs": 2,
+   "runs": 3,
+   "since": "2026-12-16"
+  },
+  "ashby:category-labs": {
+   "empty": true,
+   "error": "listed no student roles (had 1)",
+   "runs": 1,
    "since": "2026-12-16"
   },
   "greenhouse:axontalentcommunity": {
    "empty": true,
    "error": "listed no student roles (had 1)",
-   "runs": 2,
+   "runs": 3,
+   "since": "2026-12-16"
+  },
+  "lever:rai": {
+   "empty": true,
+   "error": "listed no student roles (had 6)",
+   "runs": 1,
    "since": "2026-12-16"
   }
  },
