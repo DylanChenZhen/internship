@@ -1,29 +1,10 @@
 {
- "checked": "2026-12-16T20:03:42Z",
+ "checked": "2026-12-17T11:20:43Z",
  "failing": {
-  "ashby:amplify": {
-   "empty": true,
-   "error": "listed no student roles (had 5)",
-   "runs": 3,
-   "since": "2026-12-16"
-  },
-  "ashby:category-labs": {
-   "empty": true,
-   "error": "listed no student roles (had 1)",
+  "workable:coldquanta": {
+   "error": "FetchError: HTTP 404",
    "runs": 1,
-   "since": "2026-12-16"
-  },
-  "greenhouse:axontalentcommunity": {
-   "empty": true,
-   "error": "listed no student roles (had 1)",
-   "runs": 3,
-   "since": "2026-12-16"
-  },
-  "lever:rai": {
-   "empty": true,
-   "error": "listed no student roles (had 6)",
-   "runs": 1,
-   "since": "2026-12-16"
+   "since": "2026-12-17"
   }
  },
  "known": [
