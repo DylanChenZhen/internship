@@ -1,9 +1,9 @@
 {
- "checked": "2026-12-17T11:20:43Z",
+ "checked": "2026-12-17T16:52:30Z",
  "failing": {
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-17"
   }
  },
