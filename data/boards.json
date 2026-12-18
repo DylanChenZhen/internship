@@ -1,9 +1,20 @@
 {
- "checked": "2026-12-17T16:52:30Z",
+ "checked": "2026-12-18T11:21:06Z",
  "failing": {
+  "ashby:composio": {
+   "empty": true,
+   "error": "listed no student roles (had 5)",
+   "runs": 1,
+   "since": "2026-12-18"
+  },
+  "ashby:sabi": {
+   "error": "FetchError: HTTP 404",
+   "runs": 1,
+   "since": "2026-12-18"
+  },
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 2,
+   "runs": 3,
    "since": "2026-12-17"
   }
  },
