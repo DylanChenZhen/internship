@@ -1,20 +1,14 @@
 {
- "checked": "2026-12-18T16:31:37Z",
+ "checked": "2026-12-19T15:40:31Z",
  "failing": {
-  "ashby:composio": {
-   "empty": true,
-   "error": "listed no student roles (had 5)",
-   "runs": 2,
-   "since": "2026-12-18"
-  },
   "ashby:sabi": {
    "error": "FetchError: HTTP 404",
-   "runs": 2,
+   "runs": 3,
    "since": "2026-12-18"
   },
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 4,
+   "runs": 5,
    "since": "2026-12-17"
   }
  },
@@ -795,7 +789,7 @@
  ],
  "partial": {
   "amazon:amazon": "",
-  "eightfold:microsoft": "intern at offset 70: HTTP 429",
+  "eightfold:microsoft": "",
   "eightfold:netflix": ""
  },
  "rules": "ad75041ac952"
