@@ -1,14 +1,14 @@
 {
- "checked": "2026-12-19T15:40:31Z",
+ "checked": "2026-12-20T15:53:44Z",
  "failing": {
   "ashby:sabi": {
    "error": "FetchError: HTTP 404",
-   "runs": 3,
+   "runs": 4,
    "since": "2026-12-18"
   },
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 5,
+   "runs": 6,
    "since": "2026-12-17"
   }
  },
