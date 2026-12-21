@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-20",
+ "checked": "2026-12-21",
  "janestreet": [
   {
    "id": "jane-street-amp",
@@ -49,14 +49,14 @@
    "rolling": false,
    "sessions": [
     {
-     "where": "New York",
-     "dates": "November 12 to 14, 2026",
-     "deadline": "2026-09-27"
-    },
-    {
      "where": "London",
      "dates": "April 1st - April 3rd, 2027",
      "deadline": "2027-01-03"
+    },
+    {
+     "where": "New York",
+     "dates": "April 8th to April 10th, 2027",
+     "deadline": "2027-02-21"
     }
    ],
    "live": true
