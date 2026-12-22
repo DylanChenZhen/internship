@@ -1,20 +1,14 @@
 {
- "checked": "2026-12-21T19:58:34Z",
+ "checked": "2026-12-22T17:45:03Z",
  "failing": {
   "ashby:sabi": {
    "error": "FetchError: HTTP 404",
-   "runs": 5,
+   "runs": 6,
    "since": "2026-12-18"
-  },
-  "smartrecruiters:UKAtomicEnergyAuthority": {
-   "empty": true,
-   "error": "listed no student roles (had 11)",
-   "runs": 1,
-   "since": "2026-12-21"
   },
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 7,
+   "runs": 8,
    "since": "2026-12-17"
   }
  },
