@@ -1,64 +1,64 @@
 {
- "checked": "2026-12-25T17:24:41Z",
+ "checked": "2026-12-26T16:38:00Z",
  "failing": {
   "ashby:magic.dev": {
    "error": "FetchError: HTTP 404",
-   "runs": 3,
+   "runs": 4,
    "since": "2026-12-23"
   },
   "ashby:sabi": {
    "error": "FetchError: HTTP 404",
-   "runs": 9,
+   "runs": 10,
    "since": "2026-12-18"
   },
   "gem:andrenam": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:astroforge-io": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:bilt": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:chef-robotics": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:groq": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:nabla-bio": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:nominal": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:retool": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "gem:transluce": {
    "error": "FetchError: HTTP 503",
-   "runs": 1,
+   "runs": 2,
    "since": "2026-12-25"
   },
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 11,
+   "runs": 12,
    "since": "2026-12-17"
   }
  },
