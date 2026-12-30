@@ -1,19 +1,19 @@
 {
- "checked": "2026-12-29T18:16:44Z",
+ "checked": "2026-12-30T22:22:26Z",
  "failing": {
   "ashby:magic.dev": {
    "error": "FetchError: HTTP 404",
-   "runs": 7,
+   "runs": 8,
    "since": "2026-12-23"
   },
   "ashby:sabi": {
    "error": "FetchError: HTTP 404",
-   "runs": 13,
+   "runs": 14,
    "since": "2026-12-18"
   },
   "workable:coldquanta": {
    "error": "FetchError: HTTP 404",
-   "runs": 15,
+   "runs": 16,
    "since": "2026-12-17"
   }
  },
